@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+*.apworld
+hod_client_state.json
