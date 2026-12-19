@@ -1,0 +1,571 @@
+﻿# Q. What is this file?
+# A. This file contains options which allow you to configure your multiworld experience while allowing
+#    others to play how they want as well.
+#
+# Q. How do I use it?
+# A. The options in this file are weighted. This means the higher number you assign to a value, the
+#    more chances you have for that option to be chosen. For example, an option like this:
+#
+#    map_shuffle:
+#      on: 5
+#      off: 15
+#
+#    Means you have 5 chances for map shuffle to occur, and 15 chances for map shuffle to be turned
+#    off.
+#
+# Q. I've never seen a file like this before. What characters am I allowed to use?
+# A. This is a .yaml file. You are allowed to use most characters.
+#    To test if your yaml is valid or not, you can use this website:
+#        http://www.yamllint.com/
+#    You can also verify that your Archipelago options are valid at this site:
+#        https://archipelago.gg/check
+
+# Your name in-game, limited to 16 characters.
+#     {player} will be replaced with the player's slot number.
+#     {PLAYER} will be replaced with the player's slot number, if that slot number is greater than 1.
+#     {number} will be replaced with the counter value of the name.
+#     {NUMBER} will be replaced with the counter value of the name, if the counter value is greater than 1.
+name: Player{number}
+
+# Used to describe your yaml. Useful if you have multiple files.
+description: Default Castlevania - Harmony of Despair Template
+
+game: Castlevania - Harmony of Despair
+requires:
+  version: 0.6.8 # Version of Archipelago required for this yaml to work as expected.
+  game:
+    Castlevania - Harmony of Despair: 0.7.0 # Version of the world required for this yaml to work as expected.
+
+Castlevania - Harmony of Despair:
+  ################
+  # Game Options #
+  ################
+  progression_balancing:
+    # A system that can move progression earlier, to try and prevent the player from getting stuck and bored early.
+    # 
+    # A lower setting means more getting stuck. A higher setting means less getting stuck.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 99
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-99: 0 # random value between 0 and 99
+    disabled: 0 # equivalent to 0
+    normal: 50 # equivalent to 50
+    extreme: 0 # equivalent to 99
+
+  accessibility:
+    # Set rules for reachability of your items/locations.
+    # 
+    # **Full:** ensure everything can be reached and acquired.
+    # 
+    # **Minimal:** ensure what is needed to reach your goal can be acquired.
+    full: 50
+    minimal: 0
+
+  ########
+  # Goal #
+  ########
+  goal:
+    # What you need to do to finish the game.
+    # 
+    # clear_all_enabled_normal: clear every chapter that is in your game on Normal: chapter 1, each main chapter
+    # that is turned on and each DLC chapter that is turned on.
+    # clear_all_enabled_hard: clear every one of those chapters on Hard. Needs Hard Mode on.
+    # clear_all_enabled_both: clear every one of those chapters on Normal and on Hard. Needs Hard Mode on.
+    # If Hard Mode is off, a Hard goal works like clear_all_enabled_normal.
+    clear_all_enabled_normal: 50
+    clear_all_enabled_hard: 0
+    clear_all_enabled_both: 0
+
+  ########################
+  # Character Loot Pools #
+  ########################
+  soma:
+    # Include loot that Soma can use. The item pool is made of items any chosen character can use, so turn on every character you plan to play. Consumables are always in the pool.
+    'false': 0
+    'true': 50
+
+  alucard:
+    # Include loot that Alucard can use. The item pool is made of items any chosen character can use, so turn on every character you plan to play. Consumables are always in the pool.
+    'false': 0
+    'true': 50
+
+  jonathan:
+    # Include loot that Jonathan can use. The item pool is made of items any chosen character can use, so turn on every character you plan to play. Consumables are always in the pool.
+    'false': 0
+    'true': 50
+
+  julius:
+    # Include loot that Julius can use. The item pool is made of items any chosen character can use, so turn on every character you plan to play. Consumables are always in the pool.
+    'false': 0
+    'true': 50
+
+  richter:
+    # Include loot that Richter can use. The item pool is made of items any chosen character can use, so turn on every character you plan to play. Consumables are always in the pool.
+    'false': 0
+    'true': 50
+
+  shanoa:
+    # Include loot that Shanoa can use. The item pool is made of items any chosen character can use, so turn on every character you plan to play. Consumables are always in the pool.
+    'false': 0
+    'true': 50
+
+  charlotte:
+    # Include loot that Charlotte can use. The item pool is made of items any chosen character can use, so turn on every character you plan to play. Consumables are always in the pool.
+    'false': 0
+    'true': 50
+
+  yoko:
+    # Include loot that Yoko can use. The item pool is made of items any chosen character can use, so turn on every character you plan to play. Consumables are always in the pool.
+    'false': 0
+    'true': 50
+
+  maria:
+    # Include loot that Maria can use. The item pool is made of items any chosen character can use, so turn on every character you plan to play. Consumables are always in the pool.
+    'false': 0
+    'true': 50
+
+  simon:
+    # Include loot that Simon can use. The item pool is made of items any chosen character can use, so turn on every character you plan to play. Consumables are always in the pool.
+    'false': 0
+    'true': 50
+
+  getsu_fuma:
+    # Include loot that Getsu Fuma can use. The item pool is made of items any chosen character can use, so turn on every character you plan to play. Consumables are always in the pool.
+    'false': 0
+    'true': 50
+
+  ########
+  # Game #
+  ########
+  include_dlc_items:
+    # Include equipment from the downloadable content (the DLC weapons, Sonic Boots, Retro and Fuma gear, ...)
+    # in the item pool. Turn this off only if you do not have that DLC. On by default.
+    'false': 0
+    'true': 50
+
+  custom_weapons:
+    # Add the custom weapons to the item pool: the Tome of Cerberus and eight elemental tomes (Charlotte),
+    # eight elemental whips (Jonathan, Julius, Richter and Simon; each whip item gives the Belmont whip and Simon's matching whip together), and eight elemental staves for Yoko.
+    # Each one joins the loot pool of the characters who can use it, so it only appears if one of them is turned on above.
+    # These are not in the base game: before you play, apply "HoD custom weapons patches.zip" to your game files (run its install.bat with the game
+    # closed; it needs Floating IPS, and the Fuma DLC must be installed). It has no effect while Include DLC Items is off. Characters who cannot normally swap weapons (Charlotte, Jonathan, Julius,
+    # Richter, Yoko, Simon) can show display issues with their second hand while holding one of these weapons.
+    # Off by default.
+    'false': 50
+    'true': 0
+
+  third_jump:
+    # Charlotte and Yoko, who cannot dive kick, get a third jump: one more jump in the air after the double jump. The client
+    # does this while the game is running, so keep it open; nothing needs installing. Other characters are not changed.
+    # Off by default.
+    'false': 50
+    'true': 0
+
+  hard_mode:
+    # Add Hard Mode. The "Hard Mode + Chapter 1 Hard Page" item opens the Hard toggle and Hard Chapter 1, and each Hard chapter from 2
+    # up has its own Hard Page (with Progressive Pages on, Hard Mode and the Hard chapters come after the last Normal chapter, in one line of Progressive Pages). Every chapter in your
+    # game gets a second set of chest checks and a clear check on Hard, with the same chest counts as Normal.
+    # Chapter 7 to 11 Hard chapters cannot be locked in the game, so their chests give nothing until their
+    # Hard Page is received. On by default.
+    'false': 0
+    'true': 50
+
+  progressive_pages:
+    # Replace the separate Chapter Pages with Progressive Pages. Each Progressive Page you receive unlocks the
+    # next chapter in order (2, 3, 4, 5, 6, then each DLC chapter that is turned on), so you always get the stages
+    # in order. With Hard Mode on, the same Progressive Pages keep going after the last enabled chapter: the next one
+    # unlocks Hard Mode and Hard Chapter 1 (there is no separate Hard Mode item), then each one after that unlocks the
+    # next Hard chapter. Off by default.
+    'false': 50
+    'true': 0
+
+  movement_speed_bonus:
+    # Movement speed bonus in percent, applied while you are in a chapter. 0 leaves speed alone; 50 is the same as
+    # wearing Winged Boots, 100 doubles your speed, 300 is four times as fast. If your boots give more than this, the boots' bonus is kept
+    # (it is a minimum, not an addition).
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 300
+    0: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-300: 0 # random value between 0 and 300
+
+  mp_regeneration:
+    # How fast MP regenerates while you are in a chapter. The game adds a flat amount to each character's natural
+    # regeneration (about 1 MP per second for Maria, which the levels are based on).
+    # Normal: no change.
+    # Double: about twice the natural rate.
+    # Triple: about three times the natural rate.
+    # Infinite: about 20 times the natural rate.
+    # Infinite With Chaos Ring: Infinite, but only once you have received the Chaos Ring item (it does not need to be
+    # equipped). Exactly one Chaos Ring is placed in the item pool in this mode.
+    # Each level is a minimum: gear that gives more keeps its own bonus.
+    normal: 50
+    double: 0
+    triple: 0
+    infinite: 0
+    infinite_with_chaos_ring: 0
+
+  sub_weapon_power:
+    # How strong your sub-weapons are while you are in a chapter. Double, Triple and Quadruple make every sub-weapon
+    # deal that many times its normal damage. This does not stack with gear: if your gear already gives a bigger
+    # sub-weapon bonus than the option, the gear's bonus is used instead.
+    normal: 50
+    double: 0
+    triple: 0
+    quadruple: 0
+
+  berserker_mode:
+    # Off: the Berserker Mail works as usual when you wear it. Berserker: always have the effect of the Berserker Mail
+    # while you are in a chapter (you deal more damage and also take much more damage, because of the Mail's stat and
+    # resistance penalties). Heaven Or Hell: you die to anything that hits you, and anything you hit dies.
+    'off': 50
+    berserker: 0
+    heaven_or_hell: 0
+
+  hp_regeneration:
+    # Static HP regeneration while you are in a chapter, in HP per second (it works standing still, unlike Healing
+    # Mail). 0 leaves it alone. Gear that gives more keeps its own bonus. Has no effect while Astral Mode is on, which
+    # sets it to 10.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 10
+    0: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-10: 0 # random value between 0 and 10
+
+  astral_mode:
+    # Always have the effect of the Astral Ring while you are in a chapter: spells and sub-weapons cost HP instead of
+    # MP. It comes with 10 HP per second of static HP regeneration, and the HP Regeneration option has no effect while
+    # it is on.
+    'false': 50
+    'true': 0
+
+  #########
+  # Traps #
+  #########
+  trap_percentage:
+    # How much of the random filler (the consumables, weapons and armor beyond the guaranteed items) is replaced by
+    # traps. 0 means no traps. The traps are split evenly between the kinds you turn on below. A trap that arrives in
+    # the lobby waits until you are in a chapter.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    0: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  fool_trap:
+    # Include Fool Traps: you are poisoned down to 1 HP for 15 seconds (the Fool's Tablet effect).
+    'false': 0
+    'true': 50
+
+  curse_trap:
+    # Include Curse Traps: your MP is drained and kept at 0 for 15 seconds (the Skull Ring effect).
+    'false': 0
+    'true': 50
+
+  ##############################
+  # Spell Level and Quantities #
+  ##############################
+  soma_soul_max_level:
+    # The highest level Soma's boss souls can reach from received items, not counting enemy drops. The pool always
+    # holds enough copies of each soul to reach this level: with 3 copies per item and max level 9, there are 3 of
+    # each soul. Received copies never go past this level.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 9
+    9: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-9: 0 # random value between 1 and 9
+
+  soma_soul_copies:
+    # How many levels of one of Soma's boss souls you get each time you receive it (a soul's level is its number
+    # of copies; 9 is the maximum). Only used when Soma is chosen.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 9
+    1: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-9: 0 # random value between 1 and 9
+
+  alucard_spell_max_level:
+    # The highest level Alucard's dark magic can reach from received items, not counting enemy drops (a spell's
+    # level is its number of copies). The pool always holds enough copies of each spell to reach this level: with
+    # 3 copies per item and max level 9, there are 3 of each spell. Received copies never go past this level.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 9
+    9: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-9: 0 # random value between 1 and 9
+
+  alucard_spell_copies:
+    # How many copies of an Alucard dark magic spell you get each time you receive it (spells level up by
+    # copies; 9 is the maximum). Only used when Alucard is chosen.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 9
+    1: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-9: 0 # random value between 1 and 9
+
+  ##########################################################################
+  # Main Chapters - Chapter 1 Is Always Unlocked And Is The Starting Stage #
+  ##########################################################################
+  chapter_2_enabled:
+    # Chapter 2. Adds the chapter, its chest checks and its Chapter 2 Normal Page item, plus its Chapter 2 Hard Page item when Hard Mode is on. The Normal Page opens the chapter on Normal and the Hard Page opens it on Hard (with Progressive Pages on, both come as Progressive Pages). On by default. If turned off, its chests and its clear check give nothing.
+    'false': 0
+    'true': 50
+
+  chapter_3_enabled:
+    # Chapter 3. Adds the chapter, its chest checks and its Chapter 3 Normal Page item, plus its Chapter 3 Hard Page item when Hard Mode is on. The Normal Page opens the chapter on Normal and the Hard Page opens it on Hard (with Progressive Pages on, both come as Progressive Pages). On by default. If turned off, its chests and its clear check give nothing.
+    'false': 0
+    'true': 50
+
+  chapter_4_enabled:
+    # Chapter 4. Adds the chapter, its chest checks and its Chapter 4 Normal Page item, plus its Chapter 4 Hard Page item when Hard Mode is on. The Normal Page opens the chapter on Normal and the Hard Page opens it on Hard (with Progressive Pages on, both come as Progressive Pages). On by default. If turned off, its chests and its clear check give nothing.
+    'false': 0
+    'true': 50
+
+  chapter_5_enabled:
+    # Chapter 5. Adds the chapter, its chest checks and its Chapter 5 Normal Page item, plus its Chapter 5 Hard Page item when Hard Mode is on. The Normal Page opens the chapter on Normal and the Hard Page opens it on Hard (with Progressive Pages on, both come as Progressive Pages). On by default. If turned off, its chests and its clear check give nothing.
+    'false': 0
+    'true': 50
+
+  chapter_6_enabled:
+    # Chapter 6. Adds the chapter, its chest checks and its Chapter 6 Normal Page item, plus its Chapter 6 Hard Page item when Hard Mode is on. The Normal Page opens the chapter on Normal and the Hard Page opens it on Hard (with Progressive Pages on, both come as Progressive Pages). On by default. If turned off, its chests and its clear check give nothing.
+    'false': 0
+    'true': 50
+
+  ################
+  # DLC Chapters #
+  ################
+  chapter_7_enabled:
+    # Chapter 7, DLC: "Beauty, Desire, Situation Dire". Adds the chapter, its chest checks and its Chapter 7 Normal Page item, plus its Chapter 7 Hard Page item when Hard Mode is on. Needs Include DLC Items. On by default. The game cannot lock DLC chapters, so you can still walk into one early, but its chests and its clear check give nothing until the Normal Page (on Normal) or the Hard Page (on Hard) is received.
+    'false': 0
+    'true': 50
+
+  chapter_8_enabled:
+    # Chapter 8, DLC: "The One Who Is Many". Adds the chapter, its chest checks and its Chapter 8 Normal Page item, plus its Chapter 8 Hard Page item when Hard Mode is on. Needs Include DLC Items. On by default. The game cannot lock DLC chapters, so you can still walk into one early, but its chests and its clear check give nothing until the Normal Page (on Normal) or the Hard Page (on Hard) is received.
+    'false': 0
+    'true': 50
+
+  chapter_9_enabled:
+    # Chapter 9, DLC: "Lord of Flies". Adds the chapter, its chest checks and its Chapter 9 Normal Page item, plus its Chapter 9 Hard Page item when Hard Mode is on. Needs Include DLC Items. On by default. The game cannot lock DLC chapters, so you can still walk into one early, but its chests and its clear check give nothing until the Normal Page (on Normal) or the Hard Page (on Hard) is received.
+    'false': 0
+    'true': 50
+
+  chapter_10_enabled:
+    # Chapter 10, DLC: "Origins". Adds the chapter, its chest checks and its Chapter 10 Normal Page item, plus its Chapter 10 Hard Page item when Hard Mode is on. Needs Include DLC Items. On by default. The game cannot lock DLC chapters, so you can still walk into one early, but its chests and its clear check give nothing until the Normal Page (on Normal) or the Hard Page (on Hard) is received.
+    'false': 0
+    'true': 50
+
+  chapter_11_enabled:
+    # Chapter 11, DLC: "The Legend of Fuma". Adds the chapter, its chest checks and its Chapter 11 Normal Page item, plus its Chapter 11 Hard Page item when Hard Mode is on. Needs Include DLC Items. On by default. The game cannot lock DLC chapters, so you can still walk into one early, but its chests and its clear check give nothing until the Normal Page (on Normal) or the Hard Page (on Hard) is received.
+    'false': 0
+    'true': 50
+
+  ######################################################
+  # Chapter Chests - Checks Per Chest Color, Per Stage #
+  ######################################################
+  chapter_1_chests:
+    # NOTE for all six chapters below: each number is the amount of checks per chest color, per stage. The k-th
+    # chest of a color you open in a stage sends that color's k-th check; chests past the number give nothing.
+    # Defaults are the amount of chests of that color in the stage. Hard uses the same numbers.
+    # 
+    # Chapter 1: the number of checks for each chest color in this stage. Opening more chests
+    # of a color than its number gives nothing. Defaults are the number of chests of that color in the stage.
+    Blue: 5
+    Brown: 3
+    Gold: 1
+    Green: 2
+    Purple: 2
+    Red: 4
+
+  chapter_2_chests:
+    # Chapter 2: the number of checks for each chest color in this stage. Opening more chests
+    # of a color than its number gives nothing. Defaults are the number of chests of that color in the stage.
+    # 
+    # NOTE: Chapter 2 has 3 purple chests, but one of them can only be opened in multiplayer, so the default for
+    # purple is 2. Raise it to 3 only if you can open that chest.
+    # 
+    # Needs Chapter 2 Enabled to be on.
+    Blue: 3
+    Brown: 4
+    Gold: 1
+    Green: 6
+    Purple: 2
+    Red: 5
+
+  chapter_3_chests:
+    # Chapter 3: the number of checks for each chest color in this stage. Opening more chests
+    # of a color than its number gives nothing. Defaults are the number of chests of that color in the stage.
+    # 
+    # Needs Chapter 3 Enabled to be on.
+    Blue: 3
+    Brown: 2
+    Gold: 1
+    Green: 2
+    Purple: 4
+    Red: 3
+
+  chapter_4_chests:
+    # Chapter 4: the number of checks for each chest color in this stage. Opening more chests
+    # of a color than its number gives nothing. Defaults are the number of chests of that color in the stage.
+    # 
+    # Needs Chapter 4 Enabled to be on.
+    Blue: 4
+    Brown: 4
+    Gold: 1
+    Green: 3
+    Purple: 5
+    Red: 4
+
+  chapter_5_chests:
+    # Chapter 5: the number of checks for each chest color in this stage. Opening more chests
+    # of a color than its number gives nothing. Defaults are the number of chests of that color in the stage.
+    # 
+    # Needs Chapter 5 Enabled to be on.
+    Blue: 4
+    Brown: 3
+    Gold: 1
+    Green: 3
+    Purple: 3
+    Red: 1
+
+  chapter_6_chests:
+    # Chapter 6: the number of checks for each chest color in this stage. Opening more chests
+    # of a color than its number gives nothing. Defaults are the number of chests of that color in the stage.
+    # 
+    # Needs Chapter 6 Enabled to be on.
+    Blue: 3
+    Brown: 4
+    Gold: 1
+    Green: 4
+    Purple: 2
+    Red: 4
+
+  chapter_7_chests:
+    # Chapter 7: the number of checks for each chest color in this stage. Opening more chests
+    # of a color than its number gives nothing. Defaults are the number of chests of that color in the stage.
+    # 
+    # Needs Include DLC Items and Chapter 7 Enabled to be on.
+    Blue: 4
+    Brown: 4
+    Gold: 1
+    Green: 7
+    Purple: 5
+    Red: 5
+
+  chapter_8_chests:
+    # Chapter 8: the number of checks for each chest color in this stage. Opening more chests
+    # of a color than its number gives nothing. Defaults are the number of chests of that color in the stage.
+    # 
+    # Needs Include DLC Items and Chapter 8 Enabled to be on.
+    Blue: 4
+    Brown: 5
+    Gold: 1
+    Green: 5
+    Purple: 4
+    Red: 3
+
+  chapter_9_chests:
+    # Chapter 9: the number of checks for each chest color in this stage. Opening more chests
+    # of a color than its number gives nothing. Defaults are the number of chests of that color in the stage.
+    # 
+    # Needs Include DLC Items and Chapter 9 Enabled to be on.
+    Blue: 5
+    Brown: 3
+    Gold: 1
+    Green: 5
+    Purple: 5
+    Red: 4
+
+  chapter_10_chests:
+    # Chapter 10: the number of checks for each chest color in this stage. Opening more chests
+    # of a color than its number gives nothing. Defaults are the number of chests of that color in the stage.
+    # 
+    # Needs Include DLC Items and Chapter 10 Enabled to be on.
+    Blue: 6
+    Brown: 2
+    Gold: 1
+    Green: 4
+    Purple: 5
+    Red: 2
+
+  chapter_11_chests:
+    # Chapter 11: the number of checks for each chest color in this stage. Opening more chests
+    # of a color than its number gives nothing. Defaults are the number of chests of that color in the stage.
+    # 
+    # Needs Include DLC Items and Chapter 11 Enabled to be on.
+    Blue: 5
+    Brown: 3
+    Gold: 1
+    Green: 4
+    Purple: 6
+    Red: 3
+
+  ###########################
+  # Item & Location Options #
+  ###########################
+  local_items:
+    # Forces these items to be in their native world.
+    []
+
+  non_local_items:
+    # Forces these items to be outside their native world.
+    []
+
+  start_inventory:
+    # Start with the specified amount of these items. Example: {Bomb: 1, Arrow: 3}
+    {}
+
+  start_hints:
+    # Start with these item's locations prefilled into the ``!hint`` command.
+    []
+
+  start_location_hints:
+    # Start with these locations and their item prefilled into the ``!hint`` command.
+    []
+
+  exclude_locations:
+    # Prevent these locations from having an important item.
+    []
+
+  priority_locations:
+    # Prevent these locations from having an unimportant item.
+    []
+
+  item_links:
+    # Share part of your item pool with other players.
+    []
+
+  plando_items:
+    # Generic items plando.
+    []

@@ -1,0 +1,144 @@
+"""Makes the chest popup read "AP Item" (or "Empty") as the item's name, by editing the game's text table in memory.
+
+The game keeps its text file (textres_xx.txrc) in memory exactly as it is on disk and decodes a string only when it is
+asked for. The file is a header, a table of (length, offset) pairs and the strings themselves. Every string byte is
+XORed with a stream built from the header: ((position // 3) * salt + key[position % 3]) & 0xFF, where key is header
+bytes 4-6 and salt is byte 7. The names of the weapons, armor, consumables and sub-weapons are four runs in the table.
+
+To show our own name the client (1) writes the new text, encrypted, over the 7-byte string "NO_DATA" (a placeholder
+the game never shows), and (2) points every item name in the table at it. Both are put back when the popup is gone.
+The popup is built from the name at the moment the chest opens, so it is "AP Item" from its first frame and its
+box is the right size."""
+import struct
+
+from .pine import PineError
+
+# static pointer chain to the game's text file list: *(*(CHAIN+0)+0x104)+4 is the start of a list of file entries,
+# +8 its end; entry+4 is the file's buffer in memory
+CHAIN = 0xB6FA40
+HEADER_WORDS = (1, 0x20, 0x30, 0x80, 0x2800)       # version, then four section offsets, at file offsets 8..0x1B
+CAT_TABLE = 0x30                                    # (count, first index) per category, 4 bytes each
+ENTRIES = 0x80                                      # (length << 6, offset) per string, 4 bytes each
+TEXT_BASE = 0x2800
+NAME_CATS = (0, 2, 4, 13)                           # weapons, armor, consumables, sub-weapons
+SLOT_CAT, SLOT_IDX, SLOT_TEXT = 15, 2, b"NO_DATA"   # the placeholder string we borrow
+SLOT_LEN = len(SLOT_TEXT)
+
+
+def keystream(key: bytes, salt: int, i: int) -> int:
+    return ((i // 3) * salt + key[i % 3]) & 0xFF
+
+
+class TextSwap:
+    def __init__(self, log=print):
+        self.log = log
+        self.buf = 0
+        self.key = b""
+        self.salt = 0
+        self.slot = 0              # absolute file offset of the borrowed string
+        self.slot_orig = b""
+        self.ranges = []           # (first entry index, count, original 32-bit words)
+        self.applied = False
+        self.now = ""
+        self.failed = 0
+
+    # ---- finding the file ----------------------------------------------------------------------------
+    def _candidates(self, p):
+        g = p.read32(CHAIN)
+        if not g:
+            return []
+        obj = p.read32(g + 0x104)
+        if not obj:
+            return []
+        begin, end = p.read32(obj + 4), p.read32(obj + 8)
+        if not begin or end < begin or (end - begin) // 4 > 32:
+            return []
+        out = []
+        for i in range((end - begin) // 4):
+            ent = p.read32(begin + 4 * i)
+            buf = p.read32(ent + 4) if ent else 0
+            if buf and buf % 4 == 0:
+                out.append(buf)
+        return out
+
+    def _attach(self, p, buf):
+        """True if buf is a text file we know how to edit; fills in the state."""
+        head = p.read_bytes_fast(buf, 0x38)
+        if head[:4] != b"TXRC" or struct.unpack(">5I", head[8:28]) != HEADER_WORDS:
+            return False
+        key, salt = head[4:7], head[7]
+        cats = p.read_bytes_fast(buf + CAT_TABLE, 18 * 4)
+        cat = lambda n: struct.unpack(">HH", cats[4 * n:4 * n + 4])           # (count, first index)
+        # the borrowed string must still read NO_DATA once decoded
+        count, first = cat(SLOT_CAT)
+        if count <= SLOT_IDX:
+            return False
+        length6, off = struct.unpack(">HH", p.read_bytes_fast(buf + ENTRIES + 4 * (first + SLOT_IDX), 4))
+        if length6 >> 6 != SLOT_LEN:
+            return False
+        slot = TEXT_BASE + off
+        raw = bytes(p.read8(buf + slot + i) for i in range(SLOT_LEN))
+        if bytes(b ^ keystream(key, salt, slot + i) for i, b in enumerate(raw)) != SLOT_TEXT:
+            return False
+        ranges = []
+        for n in NAME_CATS:
+            count, first = cat(n)
+            words = struct.unpack(">%dI" % count, p.read_bytes_fast(buf + ENTRIES + 4 * first, 4 * count))
+            ranges.append((first, count, list(words)))
+        self.buf, self.key, self.salt, self.slot, self.slot_orig, self.ranges = buf, key, salt, slot, raw, ranges
+        return True
+
+    def find(self, p) -> bool:
+        if self.buf:
+            try:
+                if p.read_bytes_fast(self.buf, 4) == b"TXRC":
+                    return True
+            except PineError:
+                pass
+            self.buf = 0
+        try:
+            for buf in self._candidates(p):
+                if self._attach(p, buf):
+                    return True
+        except PineError:
+            pass
+        return False
+
+    # ---- the swap ------------------------------------------------------------------------------------
+    def apply(self, p, text: str) -> bool:
+        """Every item name now reads `text` (at most 7 characters)."""
+        if self.applied and text == self.now:
+            return True
+        data = text.encode("ascii")
+        if not 0 < len(data) <= SLOT_LEN or not self.find(p):
+            if not self.failed:
+                self.log("Could not find the game's text table; the chest popup shows the game's own item name.")
+            self.failed += 1
+            return False
+        try:
+            enc = [b ^ keystream(self.key, self.salt, self.slot + i) for i, b in enumerate(data)]
+            p.write8_many([(self.buf + self.slot + i, v) for i, v in enumerate(enc)])
+            word = ((len(data) << 6) << 16) | (self.slot - TEXT_BASE)
+            p.write32_many([(self.buf + ENTRIES + 4 * (first + i), word) for first, count, _ in self.ranges for i in range(count)])
+        except PineError:
+            self.restore(p, force=True)
+            return False
+        self.applied, self.now = True, text
+        return True
+
+    def restore(self, p, force=False):
+        if not self.applied and not force:
+            return
+        try:
+            p.write32_many([(self.buf + ENTRIES + 4 * (first + i), w) for first, count, words in self.ranges
+                            for i, w in enumerate(words)])
+            p.write8_many([(self.buf + self.slot + i, b) for i, b in enumerate(self.slot_orig)])
+        except PineError:
+            self.failed += 1
+            if self.failed <= 2:
+                self.log("Could not put the item names back; restart the game if they still read AP Item.")
+            return
+        self.applied = False
+
+    def reset(self):
+        self.buf, self.applied = 0, False

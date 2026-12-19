@@ -1,0 +1,26 @@
+Castlevania: Harmony of Despair - Archipelago world
+Running changelog for the 0.4.x line (DLC chapters 7 to 11)
+
+0.4.0
+- Added the five DLC chapters, 7 to 11, each with chest checks per color, a Clear check and a "Chapter N Page" item.
+- Chest counts: Chapter 7: 26 chests, 8: 22, 9: 23, 10: 20, 11: 22 (mimics counted as Brown).
+- New YAML toggles, Chapter 7 Enabled to Chapter 11 Enabled (on by default), in a new "DLC Chapters" section.
+  They need Include DLC Items.
+- New YAML chest options, Chapter 7 Chests to Chapter 11 Chests. Their notes match Chapters 1 to 6 and add that
+  they need Include DLC Items and the chapter's toggle.
+- Goal options are now clear_chapter_6 and clear_all_enabled (default). clear_all_enabled means every chapter that is in
+  your game. clear_all_chapters and clear_enabled_chapters are gone.
+- The client tracks chests in chapters 7 to 11 and sends their checks. Chapters that are not in your game give nothing.
+- The goal is checked against the chapters in your game.
+- DLC chapters cannot be locked in game yet. Until they can, chests in a DLC chapter give nothing until its
+  Chapter N Page has arrived.
+- The Chapter 7 to 11 Enabled notes in the YAML say that the game cannot lock DLC chapters yet, and that their
+  chests give nothing until the Page arrives.
+- DLC chests now log separate messages: DLC turned off (Include DLC Items), chapter not enabled, or Page not received. All of them give nothing.
+- The locked DLC message and the YAML note now say the Page must be received, and that the clear check is blocked too.
+- New option Progressive Pages (off by default, in Game). Replaces the Chapter Pages with Progressive Pages; each one unlocks the next chapter in order (2 to 6, then enabled DLC chapters). Goals follow the same order.
+- New toggles Chapter 2 to 6 Enabled (on by default) in a new "Main Chapters" group. Chapter 1 is always in the game, unlocked and the starting stage; this is noted in the group name and the toggles, and in the DLC chapter toggles.
+- Chapter 2 to 6 chest options note that they need their Enabled toggle on.
+- Disabled chapters have no checks, no Page, and their chests and clear check give nothing. Progressive Pages and the goals only count enabled chapters.
+- Goal clear_chapter_6 works like clear_all_enabled if Chapter 6 is not enabled.
+- Removed the clear_chapter_6 goal. The only goal is clear_all_enabled (default).

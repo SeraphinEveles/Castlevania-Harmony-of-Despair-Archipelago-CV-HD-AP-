@@ -1,0 +1,52 @@
+HoD changelog 0.5.x
+
+0.5.0
+- Hard Mode. New option Hard Mode (in Game, on by default).
+- Every enabled chapter has a second set of Hard locations: chest checks per color and a clear check ("Chapter N Hard - Red Chest 1", "Chapter N Hard - Clear"), using the same chest counts as Normal.
+- New items: Hard Mode, and Chapter 2 to 11 Hard Page (Progressive Hard Page when Progressive Pages is on).
+- The client holds the Hard toggle (0xC97F6E) closed until Hard Mode is received, so clearing Chapter 6 does not open Hard. Hard Chapter 1 opens with Hard Mode. Hard Chapters 2 to 6 open with their Hard Pages.
+- Hard DLC chapters (7 to 11) cannot be locked in the game, so their chests and clear check give nothing until their Hard Page is received.
+- The client tells Normal from Hard while you are in a stage, and sends Hard chests as Hard checks.
+- Goals: clear_all_enabled_normal (default), clear_all_enabled_hard and clear_all_enabled_both. A Hard goal works like Normal if Hard Mode is off.
+- Client messages say why Hard chests give nothing: Hard Mode off in the YAML, Hard Mode item not received, or the Hard Page not received.
+- Version is 0.5.0.
+- Normal locations are now named "Chapter N Normal - Red Chest 1" and "Chapter N Normal - Clear", to match "Chapter N Hard - ..." (location ids did not change).
+- The item "Hard Mode" is renamed "Hard Mode + Chapter 1 Hard Page", because it also opens Hard Chapter 1.
+- Hard chest counts for Chapters 7 and 8 were checked against probes: they match Normal (26 and 22).
+- New client command /sonic: gives you Sonic Boots (same as /give sonic boots).
+- /give and /sonic now know the DLC items by name (Sonic Boots was missing from the name list).
+- Guard (Jonathan) and Spin Kick (Richter) are only held back while the character owns another martial art, because an empty martial arts menu soft-locks the game. Until then they keep it.
+- New client command /checks [chapter]: shows each chapter's chest checks done and total, per color, for Normal and Hard.
+- Connecting to a different game without restarting the client no longer carries over the old game's checks (they made every chest count as already done).
+- Berserker Mail and the six +1 weapons (Alucard Sword +1, Kaiser Knuckle +1, Valmanway +1, Claimh Solais +1, Yasutsuna +1, Muramasa +1) are now classified as useful, like the boots.
+- The normal versions of the +1 weapons (Alucard Sword, Kaiser Knuckle, Valmanway, Yasutsuna, Muramasa) are also classified as useful.
+- Chapter 2 purple chest default is now 2 (one of its 3 purple chests needs multiplayer), with a note in the YAML.
+
+0.5.1
+- More gear is marked useful: Dracula's Tunic, God's Garb, Eversing, Apollonian Ring, Artemisian Ring, Death's Robe, Dragon Helm, Demon's Mail, Holy Sword, Daybreak, Balmung, Fist of Tulkas, Moon Rod, Longinus, Gungner, Lapiste, Dextro Custos, Sinestro Custos, all four Retro armor pieces, Royal Crown, Holy Veil, all three Fuma's pieces, Robe Decollete, Impervious Mail and Helm, Ancient Armor, Artemis Shoes, Bishamon Raiment.
+- New item: 10 Million Gold (marked useful; not in the random pool yet).
+- The client's gold cap is raised from 999,999 to 99,999,999 (untested in game).
+- Water of Life is no longer in the random pool (it is a multiplayer item). It is still registered.
+- When Shanoa is chosen, 2 copies each of Lapiste, Pneuma, Dextro Custos and Sinestro Custos are always in the pool.
+- With DLC items on, 2 Apollonian Rings and 2 Artemisian Rings are always in the pool.
+
+0.5.2
+- The Normal chapter pages are renamed "Chapter N Normal Page" (chapters 2-11), to match the Hard Pages. Item ids are unchanged. The YAML option descriptions use the new name.
+- Progressive Pages with Hard Mode on is now one line of Progressive Pages: Normal chapters 2 to the last enabled chapter, then Hard Mode + Hard Chapter 1, then Hard chapters 2 to the last enabled chapter. There is no separate Hard Mode item and no Progressive Hard Page in the pool. With Hard Mode off it is just the Normal chapters.
+- The Progressive Pages and Hard Mode option descriptions say this.
+- New weapons: Death Scythe (0), Bastard Sword (38), Nebula (72), Claimh Solais (78), Final Sword (79), Fire Shield (99), Iron Shield (100), Knight Shield (101), Kris Naga (114) and Bare Knuckles (122, registered but never in the pool). Nebula and Claimh Solais are marked useful.
+- New armor: Crimson Cloak (219), Traveler Cape (220), Assassin's Cape (221), Elven Cape (222), Paludamentum (223), Cape of Invisibility (224), Holy Mantle (225), Blue Cape (226), Hero's Cape (227), Cape (228), Cloth Cape (229), Blood Cloak (230). All can be used by anyone.
+- The weapon in slot 104 was misnamed Medusa Shield; it is renamed Alucart Shield (same id). Medusa Shield (102) is added as its own item, usable by Alucard.
+- The armor in slot 218 was misnamed Mirror Cuirass; it is renamed Black Cloak (same id). Mirror Cuirass (180) is added as its own item, usable by everyone except Charlotte, Yoko and Maria.
+- New accessories (armor slots 80-89): Chaos Ring, Satan's Ring, Soul Eater Ring, Megingiord, Black Belt, Flame Necklace, Gold Stud, Rosary, Tear of Blood, Platinum Stud. Who can use each comes from the game data (guardset.dat).
+- /give accepts a range for a category: /give armor 90-132 gives one of each slot in the range.
+- New accessories (armor slots 90-132): Power Belt, Red Scarf, Bloody Stud, Scarf, Silver Stud, Neck Warmer, Skull Necklace, Hoop Earring, Lucky Charm, Pendant, Turquoise Stud, Gold Ring, Master Ring, Miser Ring, Thief Ring, Astral Ring, Blessed Ankh, Diamond Brooch, Sage Ring, Venus Brooch, Astral Brooch, Charm Necklace, Crystal Necklet, Heart Brooch, Hercules Ring, Moon Brooch, Rose Corsage, Skull Ring, Tough Ring, Abalone Brooch, Blessed Ring, Immunity Ring, Platinum Chain, Studded Choker, Forget-Me-Not, Laurel Brooch, Pearl Ring, Orchid Corsage, White Corsage, Sunstone, Bloodstone, Moonstone, Staurolite. Who can use each comes from the game data (guardset.dat). Miser Ring (103) and Charm Necklace (111) are DLC items and only appear with Include DLC Items on.
+- Miser Ring is marked useful. With DLC items on, 2 Miser Rings and 1 10 Million Gold are always in the pool.
+- Crimson Cloak (219) is usable by Soma and Alucard only, per the game data (not everyone).
+- Marked useful: Assassin's Cape, Sage Ring, Astral Ring, Master Ring, Soul Eater Ring, Chaos Ring, Moonstone, Sunstone, Megingiord.
+- /give has a soul category for Soma's souls: /give soul 0-83 gives one of each slot from 0xC95303 on (slot 0 = Astarte Soul). Slots are capped at 199 so the Alucard spells after them are never touched.
+- New items: Soma's boss souls (Astarte Soul, Gergoth Soul, Death Soul, Dracula Soul, Puppet Master Soul, Brauner Soul, Legion Soul, Beelzebub Soul, R. The Count Soul, Ryukotsuki Soul). Receiving one gives you that soul. They are marked useful and one of each is always in the pool when Soma is chosen.
+- New options Soma Soul Copies and Soma Soul Max Level, like Alucard's spell options. Each boss soul item gives that many levels (never past the max), and the pool holds enough copies of each boss soul to reach the max level.
+- The YAML group "Spell Level and Quantities" now holds the Alucard and Soma options (they moved out of "Game").
+- New client command /clearsouls removes every soul (slots 0-199 from 0xC95303) for testing. Do not save the game afterwards.
+- Soma's starting Skeleton soul is removed once when a new game starts (while no items have been delivered yet), only if Soma is chosen. It is not an item and can drop from enemies again.

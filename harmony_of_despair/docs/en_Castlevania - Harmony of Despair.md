@@ -1,0 +1,47 @@
+# Castlevania: Harmony of Despair (PS3 / RPCS3)
+
+## What is randomized?
+
+Opening treasure chests sends checks. The pool is made of the game's weapons, armor, accessories and use items, plus
+Alucard's dark magic spells and Soma's boss souls, limited to the characters you turn on in the YAML. Each chapter has a
+number of chests of each color (brown, green, red, blue, purple) and a gold chest that clears the chapter. Opening *any*
+chest of a color counts toward that color's checks for the chapter, in any order and across multiple visits. The vanilla
+contents of chests are blocked, and a chest's popup reads "AP Item" or "Empty" instead of the real item.
+
+Chapters 2 to 6 are locked behind items ("Chapter N Normal Page", or Progressive Pages if you turn them on). The DLC
+chapters 7 to 11 are optional and are locked the same way. With Hard Mode on, the "Hard Mode + Chapter 1 Hard Page" item
+opens the Hard toggle, and each Hard chapter has its own Hard Page.
+
+## What is the goal?
+
+The Goal option sets it: clear every chapter that is in your game on Normal, on Hard, or on both (open its gold chest). A
+Hard goal needs Hard Mode on.
+
+Each chapter's chest requirements can be set in the YAML (Chapter N Chests). The gold chest is a separate color: the first
+one you open also gives the chapter's Clear check.
+
+## Characters
+
+At the top of your YAML there is one true/false option per character (Soma, Alucard, Jonathan, Julius, Richter,
+Shanoa, Charlotte, Yoko, Maria, Simon, Getsu Fuma). The random item pool contains every consumable plus the
+equipment that at least one of the characters you turned on can use (equipment that anyone can use is always
+included). Soma and Alucard have the most swappable weapons, Shanoa has Lapiste and Pneuma, and the other characters get armor and
+accessories. If you turn every character off, only equipment that nearly everyone can use is used.
+
+## DLC items
+
+The option "Include DLC Items" adds equipment from the downloadable content (for example the "+1" weapons, Dextro and
+Sinestro Custos, Sonic Boots, Retro and Fuma gear) to the pool. Leave it off unless you own the DLC.
+
+## Third jump
+
+The option "Third Jump" gives Charlotte and Yoko, the two characters without a dive kick, one more jump in the air after
+the double jump. The client does it while the game runs (nothing to install), so keep the client open. The other
+characters are not changed.
+
+## Custom weapons
+
+The option "Custom Weapons" adds 25 weapons that are not in the base game to the pool: the Tome of Cerberus and
+eight elemental tomes (Charlotte), eight elemental whips (Jonathan, Julius, Richter and Simon; one item gives both the Belmont whip and Simon's whip), and eight
+elemental staves (Yoko). Apply "HoD custom weapons patches.zip" to your game files first (run its install.bat with the game closed; it needs the free Floating IPS patcher). It needs the Fuma DLC and
+"Include DLC Items".

@@ -1,0 +1,7 @@
+0.7.0
+- New option "Custom Weapons" (Game group, off by default). When on, 25 custom weapons join the item pool, one copy each, in the loot pool of the characters who can use them: the Tome of Cerberus and eight elemental tomes (Charlotte); Flame, Frost, Storm, Hex, Venom, Stone and Razor Whips and the Undead Killer (Jonathan, Julius, Richter and Simon; receiving one gives the Belmont whip and Simon's matching whip together); Phoenix, Glacier, Tempest, Seraph, Hexwood, Nightshade, Basilisk and Umbral Staves (Yoko).
+- The weapons are not in the base game. "HoD custom weapons patches.zip" applies them to your own game files with Floating IPS (the Fuma DLC must be installed). The option has no effect while Include DLC Items is off.
+- The client now tells you in its log when a game has Custom Weapons on, and /give knows the new names.
+- Item ids 7311146 to 7311162 and 7311171 to 7311178 (the weapon index added to 7311000).
+- New option "Third Jump" (Game group, off by default). Charlotte and Yoko, the two characters without a dive kick, get one more jump in the air after the double jump. The client does this while the game runs, so nothing needs installing. Other characters are not changed.
+- The client tells you in its log when a game has Third Jump on, and again when it recognises the character in a stage.

@@ -1,0 +1,49 @@
+Castlevania: Harmony of Despair - Archipelago world
+Changelog for the 0.3.x line
+
+(Notes for 0.3.0 and 0.3.1 are not recorded here. This starts at 0.3.2.)
+
+
+0.3.3 (current)
+
+New items
+- Alucard's dark magic: Dark Metamorphosis, Summon Spirit, Hellfire, Tetra Spirit, Soul Steal.
+  Each one received adds copies.
+- Martial arts:
+    Jonathan: Uppercut, Danger Knee, Sonic Strike, Forward Roll, Guard.
+    Richter: Spin Kick, Tackle, Somersault, Sliding Kick.
+    Julius: Omnia Vanitas.
+    Maria: Guardian Knuckle.
+  Uppercut is one item shared by Jonathan, Julius and Richter.
+  Receiving a move sets level 1 only if it is missing, so earned levels stay.
+- All 17 sub-weapons: Axe, Bible, Boomerang, Cross, Grenade, Holy Water, Javelin, Knife, Kunai,
+  Paper Airplane, R. Axe, R. Boomerang, R. Dagger, R. Fire Bomb, Ricochet Rock, Shuriken, Wrecking Ball.
+  Each unlocks for every character who can use it. Receiving one sets level 1 only if you do not own it yet.
+- One copy of each ability and sub-weapon is always in the pool when a character who can use it is chosen.
+  Alucard's spells come in as many copies as it takes to reach the max level.
+
+Locks
+- On a fresh start the client removes Jonathan's Guard, Richter's Spin Kick, Alucard's starting Summon Spirit
+  and the six starting sub-weapons (Knife, Axe, Holy Water, Cross, Bible, Javelin).
+  Each comes back when its item arrives.
+
+Options and YAML
+- New: alucard_spell_copies (1 to 9, default 1).
+- New: alucard_spell_max_level (1 to 9, default 9; does not count enemy drops).
+- Layout: Goal, Character Loot Pools, Game, Chapter Chests.
+  The chest banner now reads "Chapter Chests - Checks Per Chest Color, Per Stage".
+
+Save addresses found
+- Alucard's spells: 0xC953CB to 0xC953CF.
+- Sub-weapons: 0xC9529F to 0xC952AF (17 slots, level*16+3).
+- Martial arts: 0xC9553D to 0xC95547 (11 slots).
+
+
+0.3.2
+
+- Ten more DLC armor items (all 19 are now named). Mercury, Winged and Sonic Boots are marked useful.
+- Nine points items are out of the pool: Konami Man, Crown, Bell, Twinbee, Vic Viper, Moai, Lucky Cat,
+  Goemon, Vick13. "Rotten Meat" spelling corrected.
+- Fixed the Archipelago "invalid or missing manifest" error.
+- Fixed the client not detecting a stage on a brand-new game with no items.
+- New defaults: DLC items on, goal is clear all chapters.
