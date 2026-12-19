@@ -27,7 +27,7 @@ The YAML options are documented in `examples/Castlevania - Harmony of Despair.ya
 ## Requirements
 
 - Archipelago 0.6.8 or newer, and a copy of the game running in RPCS3 with the PPU decoder set to **Recompiler (LLVM)**.
-- RPCS3's IPC server turned on (`config/ipc.yml`: `IPC Server enabled: true`, `IPC Port: 28012`).
+- RPCS3's IPC server turned on, under Manage > Network Services > IPC (port 28012, the default).
 - The DLC chapters and DLC gear need the matching DLC installed in the game.
 - This project contains no game files. Optional extras that change game files are distributed as separate patches (see below).
 
@@ -40,8 +40,9 @@ The YAML options are documented in `examples/Castlevania - Harmony of Despair.ya
 
 ## Play
 
-1. Start the game in RPCS3 and enter a stage, keeping the camera at normal zoom.
-2. Open the Archipelago Launcher and start **Harmony of Despair Client**, then connect to the server.
+1. Start the game in RPCS3.
+2. Open the Archipelago Launcher and start **Harmony of Despair Client**, then connect to the server. You can do this as
+   soon as the game is open.
 3. Keep the client open while you play. Some options (speed, regeneration, Third Jump, traps) are done by the client while the
    game runs.
 
@@ -70,7 +71,8 @@ game files:
 
 - **Custom Weapons** (option "Custom Weapons"): 25 new weapons in the item pool (Simon's matching whips come with the Belmont
   ones). Needs the Fuma DLC and "Include DLC Items". Get the patches from the
-  *HoD custom weapons* project and run its `install.bat`.
+  [Harmony of Despair Custom Items](https://github.com/SeraphinEveles/Harmony-of-Despair-Custom-Items) repository and run
+  its `install.bat`.
 - **AP logo in chest popups** (optional): needs edited icon sheets. Without them an "AP Item" chest shows a blank icon.
   The edited sheets are game files and are not distributed here.
 
