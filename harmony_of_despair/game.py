@@ -3,11 +3,11 @@ delivers received items, and enforces chapter unlocks. No Archipelago imports, s
 import struct
 import threading
 import time
-from typing import Dict, List, Set
+from typing import Dict, List, Optional, Set
 
 from .data import (CUSTOM_WHIP_PAIRS, CHEST_COLORS_BY_KIND, CHEST_KIND_OFF, CHEST_STATE_OFF, CHEST_VTABLE, COLORS, SPELL_BASE, SUBWEAPON_BASE,
                    ARMOR_BASE, CONSUMABLE_BASE, EXPECTED_CHESTS, GIVE_BASES, GIVE_LIMITS, GIVE_NAMES, SOUL_BASE, START_CLEARED_SOULS, GOLD_ADDR, INV_BASE, INV_LEN, ITEM_BY_ID, ITEMS, LOCATIONS, POPUP_ADDR, POPUP_AP, POPUP_EMPTY, SWAP_SECONDS, POPUP_SEARCH, POPUP_SECONDS, MONEY_MAX_ID, MONEY_STAND_IN, CHEST_SLOT0, CHEST_SLOT_STRIDE, CHEST_SLOTS, POPUP_ICON_OFF, POPUP_LEN_OFF,
-                   HARD_UNLOCK_ADDR, LOCK_SIBLINGS, POOL_PAGES, STAGE_FLAG_BASE, STAGE_INDEX_ADDR, DEFAULT_QUOTAS, SPEED_OFFSET, MP_REGEN_OFFSET, SUBWEAPON_POWER_OFFSETS, BERSERKER_OFFSET, BERSERKER_DEBUFF_CAPS, BERSERKER_BONUS, HP_REGEN_OFFSETS, ASTRAL_OFFSET, ASTRAL_HP_REGEN, SPEED_WINDOWS, JUMP_FLAG_OFFSET, JUMP_GROUND_OFFSETS, THIRD_JUMP_MODULES, WEAPON_BASE, TRAP_EFFECTS, TRAP_SECONDS,
+                   HARD_UNLOCK_ADDR, LOCK_SIBLINGS, POOL_PAGES, STAGE_FLAG_BASE, STAGE_INDEX_ADDR, DEFAULT_QUOTAS, SPEED_OFFSET, MP_REGEN_OFFSET, SUBWEAPON_POWER_OFFSETS, BERSERKER_OFFSET, BERSERKER_DEBUFF_CAPS, BERSERKER_BONUS, HP_REGEN_OFFSETS, ASTRAL_OFFSET, ASTRAL_HP_REGEN, SPEED_WINDOWS, JUMP_FLAG_OFFSET, JUMP_GROUND_OFFSETS, THIRD_JUMP_MODULES, XP_BASE, XP_RECORD_SIZE, XP_RECORD_COUNT, XP_RECORDS, XP_SUB_WORDS, XP_CAP, XP_MAX_STEP, WEAPON_BASE, TRAP_EFFECTS, TRAP_SECONDS,
                    chest_location_name, clear_location_name)
 from .icons import IconSwap
 from .text import TextSwap
@@ -45,6 +45,9 @@ class HoDGame:
         self.jump_told = False
         self.jump_char_at = 0.0
         self.jump_scan_at, self.jump_gen, self.jump_try = 0.0, None, 0
+        self.xp_prev: Optional[List[int]] = None     # experience numbers at the last look
+        self.xp_stage = -1
+        self.xp_told = set()
         self.trap_queue: List[int] = []         # traps received and waiting for a chapter
         self.trap_active: Dict[int, list] = {}  # trap kind -> [end time, effects blocks it was written to]
         self.trap_stage = -1
@@ -120,7 +123,7 @@ class HoDGame:
             self.log("Connected to RPCS3.")
             return True
         except PineError:
-            self.status = "waiting for RPCS3 (is the IPC server enabled and a game running?)"
+            self.status = "waiting for RPCS3 (is the IPC server turned on under Manage > Network Services > IPC, and a game running?)"
             return False
 
     def _drop(self):
@@ -331,6 +334,36 @@ class HoDGame:
                 p.write8(o + JUMP_FLAG_OFFSET, 0)    # the double jump was just used: allow one more
                 self.jump_objs[o] = 1
         self.jump_air = air
+
+    def _xp(self, p, st: dict, stage: int):
+        """Sub-weapon and spell experience multipliers. When a number in a character's experience record goes up by N
+        (hits landed), add N x (multiplier - 1) more, up to 99,999 (level 9). Only the gain is multiplied."""
+        mult = {"sub": int(st.get("sub_xp", 1)), "spell": int(st.get("spell_xp", 1))}
+        if mult["sub"] <= 1 and mult["spell"] <= 1:
+            self.xp_prev = None
+            return
+        if stage != self.xp_stage:
+            self.xp_stage, self.xp_prev = stage, None
+        per = XP_RECORD_SIZE // 4
+        data = p.read_bytes_fast(XP_BASE, XP_RECORD_SIZE * XP_RECORD_COUNT)
+        words = [int.from_bytes(data[i:i + 4], "big") for i in range(0, len(data), 4)]
+        prev, self.xp_prev = self.xp_prev, words
+        if prev is None:
+            return
+        for i, (old, new) in enumerate(zip(prev, words)):
+            rec, w = divmod(i, per)
+            kind = XP_RECORDS.get(rec)
+            if kind is None or (kind == "sub" and w >= XP_SUB_WORDS) or mult[kind] <= 1:
+                continue
+            gain = new - old
+            if not 0 < gain <= XP_MAX_STEP or new >= XP_CAP:
+                continue
+            boosted = min(XP_CAP, new + gain * (mult[kind] - 1))
+            p.write32(XP_BASE + i * 4, boosted)
+            words[i] = boosted
+            if kind not in self.xp_told:
+                self.xp_told.add(kind)
+                self.log(f"{'Sub-weapon' if kind == 'sub' else 'Spell'} experience is multiplied by {mult[kind]}.")
 
     def _traps(self, stage: int, now: float):
         """Fool and Curse traps: write the gear effect value that starts the status, hold it for TRAP_SECONDS, then write 0
@@ -636,6 +669,7 @@ class HoDGame:
         stage = (word >> 24) & 0xFF
         self._speed(st, stage, now)
         self._third_jump(st, stage, now)
+        self._xp(p, st, stage)
         self._traps(stage, now)
         hard = bool((word >> 16) & 0xFF)
         if stage != self.stage or hard != self.hard or not self.objs:

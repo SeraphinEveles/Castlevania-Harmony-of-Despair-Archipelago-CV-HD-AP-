@@ -93,6 +93,27 @@ class SubWeaponPower(Choice):
     default = 0
 
 
+class SubWeaponXPMultiplier(Range):
+    """Multiplies the experience your sub-weapons earn per hit (Jonathan, Julius, Richter and Simon).
+    1 is the normal rate (2 xp per hit); at 100 a sub weapon levels 100x as fast (200 xp per hit).
+    Experience you already have is not changed, and a sub-weapon still stops at level 9."""
+    display_name = "Sub-Weapon XP Multiplier"
+    range_start = 1
+    range_end = 100
+    default = 1
+
+
+class SpellXPMultiplier(Range):
+    """Multiplies the experience your spells earn per hit (Shanoa, Yoko, Maria and Getsu Fuma).
+    1 is the normal rate (2 xp per hit); at 100 a spell levels 100x as fast (200 xp per hit).
+    Experience you already have is not changed, and a spell still stops at level 9.
+    Charlotte, Alucard and Soma level up through extra copies instead, so this does not affect them."""
+    display_name = "Spell XP Multiplier"
+    range_start = 1
+    range_end = 100
+    default = 1
+
+
 class BerserkerMode(Choice):
     """Off: the Berserker Mail works as usual when you wear it. Berserker: always have the effect of the Berserker Mail
     while you are in a chapter (you deal more damage and also take much more damage, because of the Mail's stat and
@@ -345,6 +366,8 @@ class HoDOptions(PerGameCommonOptions):
     movement_speed_bonus: MovementSpeedBonus
     mp_regeneration: MPRegeneration
     sub_weapon_power: SubWeaponPower
+    sub_weapon_xp_multiplier: SubWeaponXPMultiplier
+    spell_xp_multiplier: SpellXPMultiplier
     berserker_mode: BerserkerMode
     trap_percentage: TrapPercentage
     fool_trap: FoolTrap

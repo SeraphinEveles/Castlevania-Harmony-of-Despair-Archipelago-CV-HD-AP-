@@ -3,7 +3,7 @@
 An [Archipelago](https://archipelago.gg) multiworld implementation for **Castlevania: Harmony of Despair** (PS3, played in
 RPCS3). The game is controlled through RPCS3's PINE (IPC) server, so nothing is installed into the game for the core randomizer.
 
-**Status: in development, version 0.7.0.** It is playable but not finished: expect rough edges and report them as issues.
+**Status: in development, version 0.7.1.** It is playable but not finished: expect rough edges and report them as issues.
 Tested with Archipelago 0.6.8, RPCS3 0.0.44 on the LLVM recompiler, and the digital game (title ID NPUB30505).
 
 ## What is randomized
@@ -17,7 +17,7 @@ chests are blocked.
 - **Hard Mode** is an option: the "Hard Mode + Chapter 1 Hard Page" item opens the Hard toggle, and each Hard chapter has its own
   Hard Page and its own set of locations.
 - **Goals:** clear every enabled chapter on Normal, on Hard, or both.
-- **Game options:** Movement Speed Bonus, MP and HP Regeneration, Sub-Weapon Power, Berserker and Astral modes, Fool and Curse
+- **Game options:** Movement Speed Bonus, MP and HP Regeneration, Sub-Weapon Power, Sub-Weapon and Spell XP Multipliers, Berserker and Astral modes, Fool and Curse
   traps, Third Jump (Charlotte and Yoko get one more jump in the air) and Custom Weapons.
 - **Chest popups** read "AP Item" or "Empty" instead of the real item.
 
@@ -73,8 +73,10 @@ game files:
   ones). Needs the Fuma DLC and "Include DLC Items". Get the patches from the
   [Harmony of Despair Custom Items](https://github.com/SeraphinEveles/Harmony-of-Despair-Custom-Items) repository and run
   its `install.bat`.
-- **AP logo in chest popups** (optional): needs edited icon sheets. Without them an "AP Item" chest shows a blank icon.
-  The edited sheets are game files and are not distributed here.
+- **AP logo in chest popups** (optional): needs edited icon sheets, which are also published as patches. Get them from the
+  same [Harmony of Despair Custom Items](https://github.com/SeraphinEveles/Harmony-of-Despair-Custom-Items) repository. The main
+  `install.bat` there applies the weapons and the logo sheets together; the `ap-logo-only` folder has just the logo (no Fuma DLC
+  needed). Without the logo an "AP Item" chest shows a blank icon.
 
 ## Changelog
 
@@ -85,6 +87,12 @@ See the `changelog/` folder (one file per 0.x line).
 This project was made with the help of AI. The Claude AI assistant by Anthropic helped write the world, the client, the
 documentation and the changelogs. The work was directed, tested in the game and approved by the project
 owner. Not every option has been tested on every setup, so please report problems as issues.
+
+## License
+
+The code and documentation in this repository are released under the [MIT License](LICENSE). The license covers only the work
+in this repository. It does not cover the game or anything from it, and none of that is included: Castlevania and Castlevania:
+Harmony of Despair belong to Konami.
 
 ## Notes
 

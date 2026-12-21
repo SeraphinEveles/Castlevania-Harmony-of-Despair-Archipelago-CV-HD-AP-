@@ -288,6 +288,8 @@ async def game_loop(ctx: HoDContext):
             "speed_bonus": int(ctx.slot_data.get("speed_bonus", 0)),
             "mp_regen": mp_regen,
             "subweapon_power": SUBWEAPON_POWER_LEVELS.get(int(ctx.slot_data.get("subweapon_power", 0)), 0.0),
+            "sub_xp": int(ctx.slot_data.get("sub_xp", 1)),
+            "spell_xp": int(ctx.slot_data.get("spell_xp", 1)),
             "berserker": int(ctx.slot_data.get("berserker", 0)),
             "hp_regen": float(ctx.slot_data.get("hp_regen", 0)),
             "astral": bool(ctx.slot_data.get("astral", False)),

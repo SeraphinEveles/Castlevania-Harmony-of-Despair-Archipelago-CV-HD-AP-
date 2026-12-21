@@ -39,6 +39,14 @@ The option "Third Jump" gives Charlotte and Yoko, the two characters without a d
 the double jump. The client does it while the game runs (nothing to install), so keep the client open. The other
 characters are not changed.
 
+## Sub-weapon and spell experience
+
+The options "Sub-Weapon XP Multiplier" and "Spell XP Multiplier" make sub-weapons and spells level up faster. Each hit
+that earns experience earns that many times as much (1 is the normal rate, up to 100). Sub-weapons belong to Jonathan,
+Julius, Richter and Simon; spells that level with hits belong to Shanoa, Yoko, Maria and Getsu Fuma. Charlotte, Alucard and
+Soma level up through extra copies, so they are not affected. Experience you already have is not changed, and levels stop
+at 9. The client does this while the game runs, so keep it open.
+
 ## Custom weapons
 
 The option "Custom Weapons" adds 25 weapons that are not in the base game to the pool: the Tome of Cerberus and

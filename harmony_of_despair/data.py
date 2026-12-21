@@ -2,7 +2,7 @@
 from .items_data import (ARMOR, ARMOR_USERS, CONSUMABLES, CUSTOM_WEAPON_USERS, CUSTOM_WEAPONS, CUSTOM_WHIP_PAIRS, DLC_ARMOR, DLC_ARMOR_USERS,
                          DLC_WEAPON_USERS, DLC_WEAPONS, WEAPON_USERS, WEAPONS)
 
-VERSION = "0.7.0"
+VERSION = "0.7.1"
 GAME_NAME = "Castlevania - Harmony of Despair"
 BASE_ID = 7_310_000
 
@@ -254,6 +254,18 @@ THIRD_JUMP_MODULES = {
     "Charlotte": (0x2A8B700, bytes.fromhex("80630004886302564e80002080630004908302b44e80002080630004d02302bc4e80002080630004c02302c44e8000200000000042c00000c280000043000000")),
     "Yoko": (0x2A894F0, bytes.fromhex("80630004886302564e80002080630004908302b44e80002080630004d02302bc4e80002080630004c02302c44e8000200000000042c00000c280000043000000")),
 }
+# Sub-weapon and spell experience. The game keeps one 200-byte record (50 big-endian 32-bit numbers) per character, in menu
+# order starting with Jonathan (Soma and Alucard would come before him but never use it). Every sub-weapon or spell that
+# levels with hits has its own number: +2 per hit on Normal, and the level comes straight from the number (Lv9 at 99,999).
+# Sub-weapon characters use the first 17 numbers of their record; the spell characters (Shanoa, Yoko, Maria, Fuma) use the
+# whole record. Charlotte, Alucard and Soma level through duplicate copies instead and are not listed.
+XP_BASE = 0xC97070                 # record 0 (Jonathan)
+XP_RECORD_SIZE = 200
+XP_RECORD_COUNT = 9                # Jonathan .. Fuma
+XP_RECORDS = {0: "sub", 1: "sub", 2: "sub", 3: "spell", 5: "spell", 6: "spell", 7: "sub", 8: "spell"}   # Jonathan Julius Richter Shanoa Yoko Maria Simon Fuma
+XP_SUB_WORDS = 17
+XP_CAP = 99999
+XP_MAX_STEP = 400                  # a bigger jump in one look is a loaded save, not hits
 STAGE_INDEX_ADDR = 0xC947E0     # top byte: zero-based loaded stage; bit 16: 1 while playing on Hard
 
 # ---- memory layout used by the client -----------------------------------------------------

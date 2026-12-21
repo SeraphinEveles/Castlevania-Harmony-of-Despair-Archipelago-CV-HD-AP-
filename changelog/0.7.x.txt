@@ -5,3 +5,6 @@
 - Item ids 7311146 to 7311162 and 7311171 to 7311178 (the weapon index added to 7311000).
 - New option "Third Jump" (Game group, off by default). Charlotte and Yoko, the two characters without a dive kick, get one more jump in the air after the double jump. The client does this while the game runs, so nothing needs installing. Other characters are not changed.
 - The client tells you in its log when a game has Third Jump on, and again when it recognises the character in a stage.
+0.7.1
+- New options "Sub-Weapon XP Multiplier" and "Spell XP Multiplier" (Game group, 1 to 100, 1 = normal). The client multiplies the experience each hit earns: sub-weapons for Jonathan, Julius, Richter and Simon, spells for Shanoa, Yoko, Maria and Getsu Fuma. Experience already earned is not changed, and levels stop at 9 (99,999 experience). Charlotte, Alucard and Soma level through extra copies and are not affected.
+- The client tells you in its log when it starts multiplying each kind of experience.

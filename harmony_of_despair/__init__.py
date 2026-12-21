@@ -9,7 +9,7 @@ from Options import OptionGroup
 from .data import (BASE_CHAPTERS, CHARACTERS, COLORS, DLC_CHAPTERS, DEFAULT_QUOTAS, GAME_NAME, ITEMS, LOCATIONS, POOL_NAMES, STAGE_KEYS, TRAP_NAMES, guaranteed_names, VERSION,
                    chest_location_name, clear_location_name, pool_names)
 from .options import (AlucardSpellCopies, AlucardSpellMaxLevel, SomaSoulCopies, SomaSoulMaxLevel, CHARACTER_FIELDS, CHARACTER_OPTIONS, Chapter1Chests, Chapter2Chests, Chapter3Chests, Chapter4Chests,
-                      Chapter5Chests, Chapter6Chests, DLC_CHESTS, DLC_TOGGLES, MAIN_TOGGLES, Goal, HoDOptions, HardMode, IncludeDLCItems, CustomWeapons, ThirdJump, ProgressivePages, MovementSpeedBonus, MPRegeneration, SubWeaponPower, BerserkerMode, HPRegeneration, AstralMode, TrapPercentage, FoolTrap, CurseTrap)
+                      Chapter5Chests, Chapter6Chests, DLC_CHESTS, DLC_TOGGLES, MAIN_TOGGLES, Goal, HoDOptions, HardMode, IncludeDLCItems, CustomWeapons, ThirdJump, ProgressivePages, MovementSpeedBonus, MPRegeneration, SubWeaponPower, SubWeaponXPMultiplier, SpellXPMultiplier, BerserkerMode, HPRegeneration, AstralMode, TrapPercentage, FoolTrap, CurseTrap)
 
 # Everything else in the pool is filler; only these speed boots count as useful.
 USEFUL_ITEMS = frozenset({"Mercury Boots", "Winged Boots", "Sonic Boots", "Berserker Mail", "Alucard Sword +1",
@@ -62,7 +62,7 @@ class HoDWebWorld(WebWorld):
     option_groups = [
         OptionGroup("Goal", [Goal]),
         OptionGroup("Character Loot Pools", [CHARACTER_OPTIONS[c] for c in CHARACTERS]),
-        OptionGroup("Game", [IncludeDLCItems, CustomWeapons, ThirdJump, HardMode, ProgressivePages, MovementSpeedBonus, MPRegeneration, SubWeaponPower, BerserkerMode, HPRegeneration, AstralMode]),
+        OptionGroup("Game", [IncludeDLCItems, CustomWeapons, ThirdJump, HardMode, ProgressivePages, MovementSpeedBonus, MPRegeneration, SubWeaponPower, SubWeaponXPMultiplier, SpellXPMultiplier, BerserkerMode, HPRegeneration, AstralMode]),
         OptionGroup("Traps", [TrapPercentage, FoolTrap, CurseTrap]),
         OptionGroup("Spell Level and Quantities",
                     [SomaSoulMaxLevel, SomaSoulCopies, AlucardSpellMaxLevel, AlucardSpellCopies]),
@@ -266,6 +266,8 @@ class HoDWorld(World):
             "speed_bonus": int(self.options.movement_speed_bonus.value),
             "mp_regen": int(self.options.mp_regeneration.value),
             "subweapon_power": int(self.options.sub_weapon_power.value),
+            "sub_xp": int(self.options.sub_weapon_xp_multiplier.value),
+            "spell_xp": int(self.options.spell_xp_multiplier.value),
             "berserker": int(self.options.berserker_mode.value),
             "hp_regen": int(self.options.hp_regeneration.value),
             "astral": bool(self.options.astral_mode.value),
