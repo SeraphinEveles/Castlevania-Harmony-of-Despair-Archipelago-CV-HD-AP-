@@ -206,3 +206,34 @@ def scan_player_objects(p, lo, hi, chunk=0x10000):
                     and data[i + 0x137] == 0 and data[i + 0x256] == 0:
                 found.append(base + i)
     return sorted(found)
+
+
+def scan_hp_objects(p, lo, hi, chunk=0x10000):
+    """Addresses of the player's HP object in [lo, hi): a word pointing into a character module, then current HP, MP, zero,
+    max HP and max MP as floats (0 < HP <= max HP <= 99999, 0 <= MP <= max MP <= 99999)."""
+    found = []
+    for base in range(lo & ~3, hi, chunk):
+        span = min(chunk, hi - base)
+        n = (span + 0x18) & ~3
+        try:
+            data = p.read_bytes_fast(base, n)
+        except PineError:
+            continue
+        for m in _PLAYER_RE.finditer(data):
+            i = m.start()
+            if i % 4 or i >= span or i + 0x18 > len(data):
+                continue
+            _vt, hp, mp, zero, mx, mmx = struct.unpack_from(">IffIff", data, i)
+            if zero == 0 and 0 < hp <= mx <= 99999 and 0 <= mp <= mmx <= 99999 and mx == int(mx):
+                found.append(base + i)
+    return sorted(found)
+
+
+def hp_object_ok(p, addr):
+    """True while the object at addr still looks like the HP object."""
+    try:
+        data = p.read_bytes(addr, 0x18)
+    except PineError:
+        return False
+    vt, hp, mp, zero, mx, mmx = struct.unpack(">IffIff", data)
+    return (vt >> 24) == 0x02 and zero == 0 and 0 <= hp <= mx <= 99999 and 0 <= mp <= mmx <= 99999 and mx >= 1

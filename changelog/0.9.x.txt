@@ -1,0 +1,4 @@
+0.9.0
+- New option "Death Link" (Game group, off by default; the standard Archipelago option). With it on, your death in a chapter (your HP reaching 0) is sent to the other players who have it on, and a death from one of them sets your HP to 0, which ends the chapter like a normal death. A death that arrives outside a chapter waits up to 20 seconds. After one is sent or received, deaths are paused for 10 seconds, and a death the client caused is not sent back.
+- The client finds the HP object (a character-module object holding current HP, MP, max HP and max MP as floats) at the start of every chapter.
+- Each death you send picks one of 10 messages at random (for example "<name> was cut down in Chapter 3 (Hard)."). The list is DEATH_MESSAGES in data.py.

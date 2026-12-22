@@ -7,13 +7,13 @@ from typing import Dict, List, Optional, Set
 
 from .data import (CHAR_SPELL_BASE, CUSTOM_WHIP_PAIRS, CHEST_COLORS_BY_KIND, CHEST_KIND_OFF, CHEST_STATE_OFF, CHEST_VTABLE, COLORS, SPELL_BASE, SUBWEAPON_BASE,
                    ARMOR_BASE, CONSUMABLE_BASE, EXPECTED_CHESTS, GIVE_BASES, GIVE_LIMITS, GIVE_NAMES, SOUL_BASE, START_CLEARED_SOULS, GOLD_ADDR, INV_BASE, INV_LEN, ITEM_BY_ID, ITEMS, LOCATIONS, POPUP_ADDR, POPUP_AP, POPUP_EMPTY, SWAP_SECONDS, POPUP_SEARCH, POPUP_SECONDS, MONEY_MAX_ID, MONEY_STAND_IN, CHEST_SLOT0, CHEST_SLOT_STRIDE, CHEST_SLOTS, POPUP_ICON_OFF, POPUP_LEN_OFF,
-                   HARD_UNLOCK_ADDR, LOCK_SIBLINGS, POOL_PAGES, STAGE_FLAG_BASE, STAGE_INDEX_ADDR, DEFAULT_QUOTAS, SPEED_OFFSET, MP_REGEN_OFFSET, SUBWEAPON_POWER_OFFSETS, BERSERKER_OFFSET, BERSERKER_DEBUFF_CAPS, BERSERKER_BONUS, HP_REGEN_OFFSETS, ASTRAL_OFFSET, ASTRAL_HP_REGEN, SPEED_WINDOWS, JUMP_FLAG_OFFSET, JUMP_GROUND_OFFSETS, THIRD_JUMP_MODULES, XP_BASE, XP_RECORD_SIZE, XP_RECORD_COUNT, XP_RECORDS, XP_SUB_WORDS, XP_CAP, XP_MAX_STEP, WEAPON_BASE, TRAP_EFFECTS, TRAP_SECONDS,
+                   HARD_UNLOCK_ADDR, LOCK_SIBLINGS, POOL_PAGES, STAGE_FLAG_BASE, STAGE_INDEX_ADDR, DEFAULT_QUOTAS, SPEED_OFFSET, MP_REGEN_OFFSET, SUBWEAPON_POWER_OFFSETS, BERSERKER_OFFSET, BERSERKER_DEBUFF_CAPS, BERSERKER_BONUS, HP_REGEN_OFFSETS, ASTRAL_OFFSET, ASTRAL_HP_REGEN, SPEED_WINDOWS, HP_OBJ_HP, DEATH_PENDING_SECONDS, DEATH_COOLDOWN_SECONDS, JUMP_FLAG_OFFSET, JUMP_GROUND_OFFSETS, THIRD_JUMP_MODULES, XP_BASE, XP_RECORD_SIZE, XP_RECORD_COUNT, XP_RECORDS, XP_SUB_WORDS, XP_CAP, XP_MAX_STEP, WEAPON_BASE, TRAP_EFFECTS, TRAP_SECONDS,
                    chest_location_name, clear_location_name)
 from .icons import IconSwap
 
 LOCATION_NAME_BY_ID = {v: k for k, v in LOCATIONS.items()}
 from .text import TextSwap
-from .pine import Pine, PineError, f32, scan_pages, scan_range, scan_speed_objects, scan_player_objects
+from .pine import Pine, PineError, f32, scan_pages, scan_range, scan_speed_objects, scan_player_objects, scan_hp_objects, hp_object_ok
 
 # inventory address -> the item a chest would have given (for finding the popup text by the reward's name)
 REWARD_NAMES = {GIVE_BASES[kind] + idx: name for name, (_, kind, idx) in ITEMS.items() if kind in ("weapon", "armor", "consumable")}
@@ -47,6 +47,10 @@ class HoDGame:
         self.jump_told = False
         self.jump_char_at = 0.0
         self.jump_scan_at, self.jump_gen, self.jump_try = 0.0, None, 0
+        self.dl_obj = 0                          # DeathLink: the player's HP object in this stage
+        self.dl_stage, self.dl_gen, self.dl_scan_at = -1, None, 0.0
+        self.dl_alive, self.dl_ours, self.dl_cool = False, False, 0.0
+        self.death_in = None                     # (time received, source, cause) of a death waiting for a chapter
         self.xp_prev: Optional[List[int]] = None     # experience numbers at the last look
         self.xp_stage = -1
         self.xp_told = set()
@@ -337,6 +341,61 @@ class HoDGame:
                 p.write8(o + JUMP_FLAG_OFFSET, 0)    # the double jump was just used: allow one more
                 self.jump_objs[o] = 1
         self.jump_air = air
+
+    def receive_death(self, source: str, cause: str):
+        """Called by the client when a DeathLink arrives; the death is applied on the next tick that is inside a chapter."""
+        self.death_in = (time.time(), source, cause)
+
+    def _deathlink(self, p, st: dict, stage: int, now: float, res: dict):
+        """DeathLink: setting the player's HP to 0 kills the player and ends the stage like a normal death. A death is sent when
+        HP goes from above 0 to 0 (a normal exit never does that); a death we caused ourselves is not sent back."""
+        if not st.get("death_link"):
+            self.dl_obj, self.dl_gen, self.death_in = 0, None, None
+            return
+        if stage != self.dl_stage:                    # a new stage builds a new HP object
+            self.dl_stage, self.dl_obj, self.dl_gen, self.dl_scan_at, self.dl_alive, self.dl_ours = stage, 0, None, 0.0, False, False
+        if stage >= 11:                               # not in a chapter: nothing to kill or watch
+            self.dl_obj, self.dl_gen = 0, None
+        else:
+            if self.dl_obj and not hp_object_ok(p, self.dl_obj):
+                self.dl_obj, self.dl_alive = 0, False
+            if not self.dl_obj:
+                if self.dl_gen is None and now >= self.dl_scan_at:
+                    self.dl_gen = (scan_hp_objects(p, base, min(base + 0x10000, hi))
+                                   for lo, hi in SPEED_WINDOWS for base in range(lo & ~3, hi, 0x10000))
+                if self.dl_gen is not None:           # look in small slices
+                    end = time.time() + 0.08
+                    while time.time() < end and self.dl_gen is not None:
+                        try:
+                            hits = next(self.dl_gen)
+                        except StopIteration:
+                            self.dl_gen, self.dl_scan_at = None, time.time() + 3.0
+                            break
+                        if hits:
+                            self.dl_obj, self.dl_gen = hits[0], None
+                            self.dl_alive = False
+                            break
+        if self.death_in is not None and now - self.death_in[0] > DEATH_PENDING_SECONDS:
+            self.log("DeathLink: a death from " + self.death_in[1] + " arrived but there was no chapter to apply it in; dropped.")
+            self.death_in = None
+        if not self.dl_obj:
+            return
+        hp = f32(p.read32(self.dl_obj + HP_OBJ_HP))
+        if hp > 0:
+            self.dl_alive = True
+            if self.death_in is not None and now >= self.dl_cool:
+                _t, source, cause = self.death_in
+                self.death_in = None
+                p.write32(self.dl_obj + HP_OBJ_HP, 0)
+                self.dl_ours, self.dl_cool, self.dl_alive = True, now + DEATH_COOLDOWN_SECONDS, False
+                self.log(f"DeathLink: {source} died" + (f" ({cause})" if cause else "") + ". You die too.")
+        elif self.dl_alive:                           # was alive, HP is 0 now
+            self.dl_alive = False
+            if self.dl_ours:                          # our own kill: do not send it back
+                self.dl_ours = False
+            elif now >= self.dl_cool:
+                self.dl_cool = now + DEATH_COOLDOWN_SECONDS
+                res["death"], res["death_hard"] = stage + 1, bool(self.hard)
 
     def _xp(self, p, st: dict, stage: int):
         """Sub-weapon and spell experience multipliers. When a number in a character's experience record goes up by N
@@ -707,6 +766,7 @@ class HoDGame:
         stage = (word >> 24) & 0xFF
         self._speed(st, stage, now)
         self._third_jump(st, stage, now)
+        self._deathlink(p, st, stage, now, res)
         self._xp(p, st, stage)
         self._glyphs(p, st, checked, res)
         self._traps(stage, now)

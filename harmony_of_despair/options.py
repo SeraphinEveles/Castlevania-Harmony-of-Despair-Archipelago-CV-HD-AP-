@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from Options import Choice, Range, OptionDict, PerGameCommonOptions, Toggle
+from Options import Choice, DeathLink, Range, OptionDict, PerGameCommonOptions, Toggle
 from schema import And, Schema
 
 from .data import CHARACTERS, DEFAULT_QUOTAS, DLC_CHAPTER_TITLES, DLC_CHAPTERS, MAX_CHECKS
@@ -438,6 +438,7 @@ class HoDOptions(PerGameCommonOptions):
     curse_trap: CurseTrap
     hp_regeneration: HPRegeneration
     astral_mode: AstralMode
+    death_link: DeathLink
     alucard_spell_copies: AlucardSpellCopies
     alucard_spell_max_level: AlucardSpellMaxLevel
     charlotte_spell_copies: CharlotteSpellCopies

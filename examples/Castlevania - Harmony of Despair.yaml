@@ -251,6 +251,11 @@ Castlevania - Harmony of Despair:
     'false': 50
     'true': 0
 
+  death_link:
+    # When you die, everyone who enabled death link dies. Of course, the reverse is true too.
+    'false': 50
+    'true': 0
+
   #########
   # Traps #
   #########

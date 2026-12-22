@@ -1,5 +1,6 @@
 """Archipelago client for Castlevania: Harmony of Despair (PS3 / RPCS3). Launch it from the Archipelago Launcher."""
 import asyncio
+import random
 import hashlib
 import json
 import os
@@ -10,7 +11,7 @@ import Utils
 from CommonClient import ClientCommandProcessor, CommonContext, get_base_parser, gui_enabled, logger, server_loop
 from NetUtils import ClientStatus
 
-from .data import (CHAR_SPELL_BASE, CHAR_SPELL_LOCATIONS, CHAR_SPELL_SLOTS, ABILITY_LOCKS, COLORS, GAME_NAME, GLYPH_LOCATIONS, ITEM_BY_ID, SANITY_SOULS, SHANOA_ABSORBED, SOUL_BASE, SOUL_LOCATIONS, ITEMS, LOCATIONS, MP_REGEN_LEVELS, SUBWEAPON_POWER_LEVELS, VERSION, chest_location_name,
+from .data import (DEATH_MESSAGES, CHAR_SPELL_BASE, CHAR_SPELL_LOCATIONS, CHAR_SPELL_SLOTS, ABILITY_LOCKS, COLORS, GAME_NAME, GLYPH_LOCATIONS, ITEM_BY_ID, SANITY_SOULS, SHANOA_ABSORBED, SOUL_BASE, SOUL_LOCATIONS, ITEMS, LOCATIONS, MP_REGEN_LEVELS, SUBWEAPON_POWER_LEVELS, VERSION, chest_location_name,
                    owner_selected)
 
 LOCATION_NAME_BY_ID = {v: k for k, v in LOCATIONS.items()}
@@ -219,6 +220,9 @@ class HoDContext(CommonContext):
             if self.slot_data.get("custom_weapons"):
                 logger.info("Custom weapons are on in this game: they need \"HoD custom weapons patches.zip\" applied to your "
                             "game files (run its install.bat with the game closed).")
+            if self.slot_data.get("death_link"):
+                asyncio.ensure_future(self.update_death_link(True))
+                logger.info("DeathLink is on in this game: a death sends one to the others, and a death from them kills you (in a chapter, within 20 seconds).")
             if self.slot_data.get("third_jump"):
                 logger.info("Third Jump is on in this game: Charlotte and Yoko get one more jump in the air (needs the client running).")
             if made_with != VERSION:
@@ -227,6 +231,11 @@ class HoDContext(CommonContext):
                                "Launcher, and generate again.")
         elif cmd == "ReceivedItems" and args.get("index", 0) == 0 and not self.validated:
             self._validate_applied()
+
+    def on_deathlink(self, data: dict):
+        super().on_deathlink(data)
+        if self.slot_data.get("death_link"):
+            self.runner.receive_death(str(data.get("source", "someone")), str(data.get("cause", "")))
 
     def run_gui(self):
         from kvui import GameManager
@@ -310,6 +319,7 @@ async def game_loop(ctx: HoDContext):
             "hp_regen": float(ctx.slot_data.get("hp_regen", 0)),
             "astral": bool(ctx.slot_data.get("astral", False)),
             "third_jump": bool(ctx.slot_data.get("third_jump", False)),
+            "death_link": bool(ctx.slot_data.get("death_link", False)),
             "dlc": bool(ctx.slot_data.get("dlc", True)),
             "progressive": bool(ctx.slot_data.get("progressive", False)),
             "quotas": {int(k): v for k, v in ctx.slot_data.get("quotas", {}).items()},
@@ -340,6 +350,11 @@ async def game_loop(ctx: HoDContext):
                 logger.info("Delivered to the game: " + ", ".join(names))
             ctx.applied = max(ctx.applied, max(result["applied"]) + 1)
             ctx._save_applied()
+        if result.get("death") and ctx.slot_data.get("death_link"):
+            text = random.choice(DEATH_MESSAGES).format(name=ctx.player_names.get(ctx.slot, "A player"),
+                                                         chapter=f"Chapter {result['death']}" + (" (Hard)" if result.get("death_hard") else ""))
+            await ctx.send_death(text)
+            logger.info("You died: DeathLink sent.")
         if result["goal_reached"] and not ctx.goal_sent:
             ctx.goal_sent = True
             await ctx.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}])

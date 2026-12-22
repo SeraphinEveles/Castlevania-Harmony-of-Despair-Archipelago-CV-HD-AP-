@@ -17,7 +17,7 @@ chests are blocked.
 - **Hard Mode** is an option: the "Hard Mode + Chapter 1 Hard Page" item opens the Hard toggle, and each Hard chapter has its own
   Hard Page and its own set of locations.
 - **Goals:** clear every enabled chapter on Normal, on Hard, or both.
-- **Game options:** Movement Speed Bonus, MP and HP Regeneration, Sub-Weapon Power, Sub-Weapon and Spell XP Multipliers, Glyph Sanity, Soul Sanity, Charlotte Spell Sanity, Berserker and Astral modes, Fool and Curse
+- **Game options:** Movement Speed Bonus, MP and HP Regeneration, Sub-Weapon Power, Sub-Weapon and Spell XP Multipliers, Glyph Sanity, Soul Sanity, Charlotte Spell Sanity, Berserker and Astral modes, DeathLink, Fool and Curse
   traps, Third Jump (Charlotte and Yoko get one more jump in the air) and Custom Weapons.
 - **Chest popups** read "AP Item" or "Empty" instead of the real item.
 

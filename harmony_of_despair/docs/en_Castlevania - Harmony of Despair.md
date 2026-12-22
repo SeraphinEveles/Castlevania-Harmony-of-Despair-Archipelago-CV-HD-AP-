@@ -60,6 +60,14 @@ appearances need that Hard chapter). Delta Spark and the three R. spells are DLC
 chapter (7 for Delta Spark, 10 for the R. spells) is in your game. If Charlotte already owns an included spell when the client
 first looks, it is taken away without a check.
 
+## DeathLink
+
+DeathLink is the standard Archipelago option, off by default. With it on, the client sends a death to the other players who have
+it on when your HP reaches 0 in a chapter (leaving a chapter normally never counts), and a death from another player sets your HP to 0,
+which ends the chapter the way a normal death does. A death that arrives while you are not in a chapter waits up to 20 seconds for
+one. After a death is sent or received there is a 10 second pause during which deaths are neither sent nor applied, and a death the
+client caused is never sent back. The client finds your HP in memory at the start of each chapter, which can take a few seconds.
+
 ## DLC items
 
 The option "Include DLC Items" adds equipment from the downloadable content (for example the "+1" weapons, Dextro and

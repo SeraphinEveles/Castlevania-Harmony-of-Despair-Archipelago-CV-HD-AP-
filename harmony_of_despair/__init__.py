@@ -4,7 +4,7 @@ from typing import Any, Dict
 from BaseClasses import Item, ItemClassification, Location, Region, Tutorial
 from worlds.AutoWorld import WebWorld, World
 
-from Options import OptionGroup
+from Options import DeathLink, OptionGroup
 
 from .data import (BASE_CHAPTERS, CHARACTERS, COLORS, DLC_CHAPTERS, DEFAULT_QUOTAS, GAME_NAME, GLYPH_CHAPTERS, CHAR_SPELL_CHAPTERS, CHAR_SPELL_ITEMS, CHAR_SPELL_LOCATIONS, spell_sanity_names, SANITY_SOULS, SOUL_CHAPTERS, soul_sanity_names, SOUL_LOCATIONS, SOUL_USEFUL, SANITY_SOUL_ITEMS, GLYPH_LOCATION_NAMES, ITEMS, LOCATIONS, POOL_NAMES, STAGE_KEYS, TRAP_NAMES, guaranteed_names, VERSION,
                    chest_location_name, clear_location_name, pool_names)
@@ -62,7 +62,7 @@ class HoDWebWorld(WebWorld):
     option_groups = [
         OptionGroup("Goal", [Goal]),
         OptionGroup("Character Loot Pools", [CHARACTER_OPTIONS[c] for c in CHARACTERS]),
-        OptionGroup("Game", [IncludeDLCItems, CustomWeapons, ThirdJump, HardMode, ProgressivePages, MovementSpeedBonus, MPRegeneration, SubWeaponPower, BerserkerMode, HPRegeneration, AstralMode]),
+        OptionGroup("Game", [IncludeDLCItems, CustomWeapons, ThirdJump, HardMode, ProgressivePages, MovementSpeedBonus, MPRegeneration, SubWeaponPower, BerserkerMode, HPRegeneration, AstralMode, DeathLink]),
         OptionGroup("Traps", [TrapPercentage, FoolTrap, CurseTrap]),
         OptionGroup("Spells and Sub-Weapons",
                     [SomaSoulMaxLevel, SomaSoulCopies, SoulSanity, AlucardSpellMaxLevel, AlucardSpellCopies, SubWeaponXPMultiplier, GlyphSanity, CharlotteSpellMaxLevel, CharlotteSpellCopies, CharlotteSpellSanity, SpellXPMultiplier]),
@@ -351,6 +351,7 @@ class HoDWorld(World):
             "berserker": int(self.options.berserker_mode.value),
             "hp_regen": int(self.options.hp_regeneration.value),
             "astral": bool(self.options.astral_mode.value),
+            "death_link": bool(self.options.death_link.value),
             "dlc": bool(self.options.include_dlc_items.value),
             "custom_weapons": bool(self.options.custom_weapons.value and self.options.include_dlc_items.value),
             "third_jump": bool(self.options.third_jump.value),

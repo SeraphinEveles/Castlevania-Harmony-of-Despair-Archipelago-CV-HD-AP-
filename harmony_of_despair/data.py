@@ -443,3 +443,25 @@ for _g, _id in GLYPH_LOCATIONS.items():
     LOCATIONS[GLYPH_LOCATION_NAMES[_g]] = _id
 LOCATIONS.update(SOUL_LOCATIONS)
 LOCATIONS.update(CHAR_SPELL_LOCATIONS)
+
+
+# DeathLink. A small object per character holds the player's HP as floats: +0 vtable (character module, 02[90-CF]xxxxx), +4 current HP,
+# +8 current MP, +0xC zero, +0x10 max HP, +0x14 max MP. Writing 0.0 to +4 kills the player and ends the stage like a normal death.
+# The object is rebuilt on every stage load, so the client looks for it again (found in 0x304xxxxx both times it was checked).
+HP_OBJ_HP, HP_OBJ_MP, HP_OBJ_MAXHP, HP_OBJ_MAXMP = 0x4, 0x8, 0x10, 0x14
+DEATH_PENDING_SECONDS = 20.0      # a received death waits this long for a chapter, then is dropped
+DEATH_COOLDOWN_SECONDS = 10.0     # after a death sent or received, deaths are neither sent nor applied for this long
+
+# DeathLink messages: one is picked at random each time you die. {name} = your slot name, {chapter} = "Chapter 3" or "Chapter 3 (Hard)".
+DEATH_MESSAGES = [
+    "{name} died in {chapter}.",
+    "{name} was cut down in {chapter}.",
+    "{name} met something nasty in {chapter}.",
+    "{name} fell to the castle's horrors in {chapter}.",
+    "{name} ran out of HP in {chapter}.",
+    "{name} was dragged into the darkness in {chapter}.",
+    "{name} should have dodged that in {chapter}.",
+    "{name} became another corpse in the halls of {chapter}.",
+    "{name} was overwhelmed in {chapter}.",
+    "{name} bit the dust in {chapter}.",
+]
