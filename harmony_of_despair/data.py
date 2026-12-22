@@ -2,7 +2,7 @@
 from .items_data import (ARMOR, ARMOR_USERS, CONSUMABLES, CUSTOM_WEAPON_USERS, CUSTOM_WEAPONS, CUSTOM_WHIP_PAIRS, DLC_ARMOR, DLC_ARMOR_USERS,
                          DLC_WEAPON_USERS, DLC_WEAPONS, WEAPON_USERS, WEAPONS)
 
-VERSION = "0.7.1"
+VERSION = "0.7.2"
 GAME_NAME = "Castlevania - Harmony of Despair"
 BASE_ID = 7_310_000
 
@@ -112,6 +112,13 @@ for i, name in enumerate(ALUCARD_SPELLS):
 for i, (name, addr) in enumerate(MARTIAL_ARTS.items()):
     ITEMS[name] = (BASE_ID + 3000 + i, "ability", addr)      # set to 0x13 (level 1) when received
     ABILITY_OWNER[name] = MARTIAL_OWNERS.get(name, ("Jonathan",))
+
+# Shanoa's chest glyphs: one byte each in the glyph table (0x13 = owned). Globus comes from the Ch8 Hard chests, Acerbatus
+# from Ch9 Hard and Luminatio from the Ch11 boss chest. The glyphs she absorbs from enemies are not items.
+SHANOA_GLYPHS = {"Globus": 0xC954A2, "Acerbatus": 0xC954A3, "Luminatio": 0xC954A4}
+for i, (name, addr) in enumerate(SHANOA_GLYPHS.items()):
+    ITEMS[name] = (BASE_ID + 3400 + i, "ability", addr)      # set to 0x13 when received
+    ABILITY_OWNER[name] = ("Shanoa",)
 
 ITEM_BY_ID = {v[0]: (k, v[1], v[2]) for k, v in ITEMS.items()}
 

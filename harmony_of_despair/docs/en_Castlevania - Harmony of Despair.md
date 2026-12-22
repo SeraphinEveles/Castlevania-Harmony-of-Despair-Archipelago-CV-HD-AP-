@@ -28,6 +28,9 @@ equipment that at least one of the characters you turned on can use (equipment t
 included). Soma and Alucard have the most swappable weapons, Shanoa has Lapiste and Pneuma, and the other characters get armor and
 accessories. If you turn every character off, only equipment that nearly everyone can use is used.
 
+When Shanoa is chosen, her chest glyphs Globus, Acerbatus and Luminatio are always in the pool (one copy each). The glyphs she
+absorbs from enemies are not items.
+
 ## DLC items
 
 The option "Include DLC Items" adds equipment from the downloadable content (for example the "+1" weapons, Dextro and

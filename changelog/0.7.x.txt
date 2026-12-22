@@ -8,3 +8,5 @@
 0.7.1
 - New options "Sub-Weapon XP Multiplier" and "Spell XP Multiplier" (Game group, 1 to 100, 1 = normal). The client multiplies the experience each hit earns: sub-weapons for Jonathan, Julius, Richter and Simon, spells for Shanoa, Yoko, Maria and Getsu Fuma. Experience already earned is not changed, and levels stop at 9 (99,999 experience). Charlotte, Alucard and Soma level through extra copies and are not affected.
 - The client tells you in its log when it starts multiplying each kind of experience.
+0.7.2
+- Shanoa's chest glyphs Globus, Acerbatus and Luminatio are now items in the pool (one copy each, whenever Shanoa is a chosen character). Receiving one gives her the glyph. Ignis is not an item, and glyphs she absorbs from enemies still work as usual.
