@@ -48,6 +48,18 @@ set by Soma Soul Copies. Souls above the chosen rarity drop and work as normal. 
 are always in the item pool when they are included; the other included souls only turn up as filler. His boss souls are items with or
 without this option. Each check counts as reachable once a chapter the soul drops in is open (Hard-only drops need that Hard chapter), and a soul with none of its chapters in your game is left alone. If Soma already owns an included soul when the client first looks, it is taken away without a check.
 
+## Charlotte Spell Sanity
+
+Charlotte Spell Sanity works like Soul Sanity, for Charlotte's spells: off, or every spell of one star or fewer (by the wiki's
+rarity), two or fewer, up to five. Absorbing a spell at or below the chosen rarity sends a check ("Charlotte: Absorb <spell>") and
+the client takes the spell away again; it comes back when its item ("<spell> Spell") arrives, with the number of copies set by
+Charlotte Spell Copies, never past Charlotte Spell Max Level. Her starting Fireball is taken from her at the start and can be
+absorbed again. Spells above the chosen rarity drop and work as normal. Every included spell has one item in the pool, and more
+copies can turn up as filler. Each check counts as reachable once a chapter the spell's enemy appears in is open (Hard-only
+appearances need that Hard chapter). Delta Spark and the three R. spells are DLC spells: they are left alone unless their
+chapter (7 for Delta Spark, 10 for the R. spells) is in your game. If Charlotte already owns an included spell when the client
+first looks, it is taken away without a check.
+
 ## DLC items
 
 The option "Include DLC Items" adds equipment from the downloadable content (for example the "+1" weapons, Dextro and

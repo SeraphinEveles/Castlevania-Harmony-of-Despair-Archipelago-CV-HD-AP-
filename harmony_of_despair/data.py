@@ -234,6 +234,50 @@ for _n, _s in SANITY_SOULS.items():
     ITEMS[f"{_n} Soul"] = (BASE_ID + 3300 + _s, "soul", _s)
     ABILITY_OWNER[f"{_n} Soul"] = ("Soma",)
 SANITY_SOUL_ITEMS = frozenset(f"{n} Soul" for n in SANITY_SOULS)
+# Spell Sanity: Charlotte's 26 spells (one byte each from 0xC953D5, byte = copies*16+3; the slot is the record number in learningset.dat,
+# then the three R. spells). One she has equipped does not count in the byte menu list, so her start shows 5 copies of Fireball.
+# Absorbing a spell sends a check and the spell is held back until its item arrives. Items are named "<spell> Spell".
+CHAR_SPELL_BASE = 0xC953D5
+CHAR_SPELL_SLOTS = {"Nightmare": 0, "Summon Gunman": 1, "Heal": 2, "Summon Skeleton": 3, "Raging Fire": 4, "Acidic Bubbles": 5,
+                    "Piercing Beam": 6, "Ice Needle": 7, "Fireball": 8, "Splash Needle": 9, "Demonseed": 10, "Flame Shot": 11,
+                    "Ice Fang": 12, "Thunderbolt": 13, "Featherblades": 14, "Poison Spores": 15, "Deathscythe": 16,
+                    "Delta Spark": 17, "Hellfire": 18, "Dark Inferno": 19, "Energy Flow": 20, "Ghost Chaser": 21,
+                    "Sickle Moon": 22, "R. Fireball": 23, "R. Summon Skeleton": 24, "R. Deathscythe": 25}
+CHAR_SPELL_RARITY = {"Summon Skeleton": 1, "Fireball": 2, "Raging Fire": 3, "Splash Needle": 3, "Sickle Moon": 1, "Poison Spores": 2,
+                     "Acidic Bubbles": 4, "Demonseed": 4, "Ice Needle": 4, "Flame Shot": 3, "Heal": 1, "Energy Flow": 3,
+                     "Ghost Chaser": 3, "Featherblades": 1, "Ice Fang": 3, "Nightmare": 3, "Summon Gunman": 3,
+                     "Piercing Beam": 4, "Deathscythe": 5, "Thunderbolt": 3, "Hellfire": 4, "Dark Inferno": 4,
+                     "Delta Spark": 3, "R. Fireball": 1, "R. Deathscythe": 2, "R. Summon Skeleton": 1}       # stars, from the wiki
+# The enemies each spell binds from (wiki), as names from SOUL_CHAPTERS; bosses have no chapter list, so they use the chapter
+# the wiki gives for the spell. Delta Spark and the R. spells are DLC.
+CHAR_SPELL_BINDS = {"Summon Skeleton": ("Skeleton",), "Fireball": ("Bone Pillar",),
+                    "Raging Fire": ("Spittle Bone", "Minotaur", "White Dragon"), "Splash Needle": ("Merman",),
+                    "Sickle Moon": ("Imp",), "Poison Spores": ("Moldy Corpse",), "Acidic Bubbles": ("Glasya Labolas",),
+                    "Demonseed": ("Man-eating Plant",), "Ice Needle": ("Frozen Shade",), "Flame Shot": ("Fire Demon",),
+                    "Heal": ("Witch",), "Energy Flow": ("Witch",), "Ghost Chaser": ("Dullahan",), "Featherblades": ("Harpy",),
+                    "Ice Fang": ("Sea Demon",), "Nightmare": ("Malachi",), "Summon Gunman": ("Skeleton Gunman",),
+                    "Piercing Beam": ("Nova Skeleton",), "Thunderbolt": ("Thunder Demon",)}
+CHAR_SPELL_BOSS_CHAPTERS = {"Deathscythe": 5, "Hellfire": 6, "Dark Inferno": 6, "Delta Spark": 7,               # Death, Dracula, Astarte
+                            "R. Fireball": 10, "R. Deathscythe": 10, "R. Summon Skeleton": 10}                   # the R. enemies
+CHAR_SPELL_CHAPTERS = {}       # spell -> ((chapter, only on Hard), ...)
+for _sp in CHAR_SPELL_SLOTS:
+    _found = {}
+    for _e in CHAR_SPELL_BINDS.get(_sp, ()):
+        for _c, _h in SOUL_CHAPTERS[_e]:
+            _found[_c] = _found.get(_c, True) and _h
+    if _sp in CHAR_SPELL_BOSS_CHAPTERS:
+        _found[CHAR_SPELL_BOSS_CHAPTERS[_sp]] = False
+    CHAR_SPELL_CHAPTERS[_sp] = tuple(sorted(_found.items()))
+CHAR_SPELL_LOCATIONS = {f"Charlotte: Absorb {n}": BASE_ID + 9700 + s for n, s in CHAR_SPELL_SLOTS.items()}
+for _n, _s in CHAR_SPELL_SLOTS.items():
+    ITEMS[f"{_n} Spell"] = (BASE_ID + 3500 + _s, "charspell", _s)
+    ABILITY_OWNER[f"{_n} Spell"] = ("Charlotte",)
+CHAR_SPELL_ITEMS = frozenset(f"{n} Spell" for n in CHAR_SPELL_SLOTS)
+
+
+def spell_sanity_names(level: int) -> list:
+    """The spells that Spell Sanity covers at this level: every spell of up to that many stars."""
+    return [n for n in CHAR_SPELL_SLOTS if CHAR_SPELL_RARITY[n] <= level]
 # Traps: not in the random pool, only added by the Trap Percentage option. payload 1 = Fool Trap, 2 = Curse Trap
 ITEMS["Fool Trap"] = (BASE_ID + 90, "trap", 1)
 ITEMS["Curse Trap"] = (BASE_ID + 91, "trap", 2)
@@ -268,7 +312,7 @@ DLC_GUARANTEED = {"Apollonian Ring": 2, "Artemisian Ring": 2}
 
 
 def guaranteed_names(selected_mask: int, spell_copies: int = 1, spell_max: int = 9, dlc: bool = True,
-                     soul_copies: int = 1, soul_max: int = 9, glyph_names=(), soul_names=()) -> list:
+                     soul_copies: int = 1, soul_max: int = 9, glyph_names=(), soul_names=(), spell_names=()) -> list:
     """Ability items that are always in the pool, for every chosen character that has any. Alucard's spells come
     in as many copies as it takes to reach the max level (each item gives spell_copies levels)."""
     spell_items = -(-spell_max // max(spell_copies, 1))
@@ -276,6 +320,10 @@ def guaranteed_names(selected_mask: int, spell_copies: int = 1, spell_max: int =
     out = []
     for name in ABILITY_OWNER:
         if name in GLYPH_SANITY_ITEMS and name not in glyph_names:
+            continue
+        if name in CHAR_SPELL_ITEMS:                 # Spell Sanity: one of each active spell
+            if name[:-6] in spell_names and owner_selected(name, selected_mask):
+                out.append(name)
             continue
         if name in SANITY_SOUL_ITEMS:
             if name[:-5] in soul_names and name[:-5] in SOUL_USEFUL and owner_selected(name, selected_mask):
@@ -394,3 +442,4 @@ POPUP_LEN_OFF = 0x13        # the byte after the text holds the name's length (u
 for _g, _id in GLYPH_LOCATIONS.items():
     LOCATIONS[GLYPH_LOCATION_NAMES[_g]] = _id
 LOCATIONS.update(SOUL_LOCATIONS)
+LOCATIONS.update(CHAR_SPELL_LOCATIONS)

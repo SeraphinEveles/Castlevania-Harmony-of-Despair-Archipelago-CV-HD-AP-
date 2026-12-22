@@ -5,7 +5,7 @@ import threading
 import time
 from typing import Dict, List, Optional, Set
 
-from .data import (CUSTOM_WHIP_PAIRS, CHEST_COLORS_BY_KIND, CHEST_KIND_OFF, CHEST_STATE_OFF, CHEST_VTABLE, COLORS, SPELL_BASE, SUBWEAPON_BASE,
+from .data import (CHAR_SPELL_BASE, CUSTOM_WHIP_PAIRS, CHEST_COLORS_BY_KIND, CHEST_KIND_OFF, CHEST_STATE_OFF, CHEST_VTABLE, COLORS, SPELL_BASE, SUBWEAPON_BASE,
                    ARMOR_BASE, CONSUMABLE_BASE, EXPECTED_CHESTS, GIVE_BASES, GIVE_LIMITS, GIVE_NAMES, SOUL_BASE, START_CLEARED_SOULS, GOLD_ADDR, INV_BASE, INV_LEN, ITEM_BY_ID, ITEMS, LOCATIONS, POPUP_ADDR, POPUP_AP, POPUP_EMPTY, SWAP_SECONDS, POPUP_SEARCH, POPUP_SECONDS, MONEY_MAX_ID, MONEY_STAND_IN, CHEST_SLOT0, CHEST_SLOT_STRIDE, CHEST_SLOTS, POPUP_ICON_OFF, POPUP_LEN_OFF,
                    HARD_UNLOCK_ADDR, LOCK_SIBLINGS, POOL_PAGES, STAGE_FLAG_BASE, STAGE_INDEX_ADDR, DEFAULT_QUOTAS, SPEED_OFFSET, MP_REGEN_OFFSET, SUBWEAPON_POWER_OFFSETS, BERSERKER_OFFSET, BERSERKER_DEBUFF_CAPS, BERSERKER_BONUS, HP_REGEN_OFFSETS, ASTRAL_OFFSET, ASTRAL_HP_REGEN, SPEED_WINDOWS, JUMP_FLAG_OFFSET, JUMP_GROUND_OFFSETS, THIRD_JUMP_MODULES, XP_BASE, XP_RECORD_SIZE, XP_RECORD_COUNT, XP_RECORDS, XP_SUB_WORDS, XP_CAP, XP_MAX_STEP, WEAPON_BASE, TRAP_EFFECTS, TRAP_SECONDS,
                    chest_location_name, clear_location_name)
@@ -596,6 +596,13 @@ class HoDGame:
             addr = SPELL_BASE + payload
             count = min((p.read8(addr) >> 4) + getattr(self, "spell_copies", 1), getattr(self, "spell_max", 9))
             p.write8(addr, (count << 4) | 3)
+        elif kind == "charspell":           # Charlotte's spells (Spell Sanity): copies, like the souls
+            addr = CHAR_SPELL_BASE + payload
+            cur = p.read8(addr) >> 4
+            count = max(cur, min(cur + getattr(self, "char_spell_copies", 1), getattr(self, "char_spell_max", 9)))
+            p.write8(addr, (count << 4) | 3)
+            if addr in self.glyph_prev:          # our own write is not an absorb
+                self.glyph_prev[addr] = p.read8(addr)
         elif kind == "soul":
             addr = SOUL_BASE + payload
             cur = p.read8(addr) >> 4
@@ -644,6 +651,8 @@ class HoDGame:
         self.spell_max = int(st.get("spell_max", 9))
         self.soul_copies = int(st.get("soul_copies", 1))
         self.soul_max = int(st.get("soul_max", 9))
+        self.char_spell_copies = int(st.get("char_spell_copies", 1))
+        self.char_spell_max = int(st.get("char_spell_max", 9))
         checked: Set[int] = set(st["checked"])
         now = time.time()
         self.icons.step(p, self.stage)

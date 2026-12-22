@@ -222,6 +222,42 @@ class AlucardSpellMaxLevel(Range):
     default = 9
 
 
+class CharlotteSpellCopies(Range):
+    """How many copies of one of Charlotte's spells you get each time you receive it (a spell's level is its number of copies;
+    9 is the maximum). Only used when Charlotte is chosen."""
+    display_name = "Charlotte Spell Copies"
+    range_start = 1
+    range_end = 9
+    default = 1
+
+
+class CharlotteSpellMaxLevel(Range):
+    """The highest level Charlotte's spells can reach from received items, not counting what she absorbs from enemies (a spell's
+    level is its number of copies). Received copies never go past this level."""
+    display_name = "Charlotte Spell Max Level"
+    range_start = 1
+    range_end = 9
+    default = 9
+
+
+class CharlotteSpellSanity(Choice):
+    """Charlotte's spells become checks and items, from the common ones up to the rarest. Absorbing a spell from an enemy sends
+    a check, and Charlotte cannot use the spell until its item arrives (each item gives the number of copies set by Charlotte
+    Spell Copies, up to Charlotte Spell Max Level). Her starting Fireball is taken from her at the start and can be absorbed
+    again. The choice is the highest rarity (stars on the wiki) that is included: every spell of that many stars or fewer.
+    Spells above it drop and work as normal. Every included spell has one item in the pool. The DLC spells (Delta Spark and the
+    three R. spells) are only included when their chapters are in the game. Only has an effect while Charlotte is turned on
+    above. Off by default."""
+    display_name = "Charlotte Spell Sanity"
+    option_off = 0
+    option_one_star = 1
+    option_two_stars = 2
+    option_three_stars = 3
+    option_four_stars = 4
+    option_five_stars = 5
+    default = 0
+
+
 class SomaSoulCopies(Range):
     """How many levels of one of Soma's souls (boss souls, and the enemy souls with Soul Sanity) you get each time you
     receive it (a soul's level is its number of copies; 9 is the maximum). Only used when Soma is chosen."""
@@ -387,6 +423,7 @@ class HoDOptions(PerGameCommonOptions):
     custom_weapons: CustomWeapons
     glyph_sanity: GlyphSanity
     soul_sanity: SoulSanity
+    charlotte_spell_sanity: CharlotteSpellSanity
     third_jump: ThirdJump
     progressive_pages: ProgressivePages
     hard_mode: HardMode
@@ -403,6 +440,8 @@ class HoDOptions(PerGameCommonOptions):
     astral_mode: AstralMode
     alucard_spell_copies: AlucardSpellCopies
     alucard_spell_max_level: AlucardSpellMaxLevel
+    charlotte_spell_copies: CharlotteSpellCopies
+    charlotte_spell_max_level: CharlotteSpellMaxLevel
     soma_soul_copies: SomaSoulCopies
     soma_soul_max_level: SomaSoulMaxLevel
     goal: Goal

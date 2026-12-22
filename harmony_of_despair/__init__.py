@@ -6,9 +6,9 @@ from worlds.AutoWorld import WebWorld, World
 
 from Options import OptionGroup
 
-from .data import (BASE_CHAPTERS, CHARACTERS, COLORS, DLC_CHAPTERS, DEFAULT_QUOTAS, GAME_NAME, GLYPH_CHAPTERS, SANITY_SOULS, SOUL_CHAPTERS, soul_sanity_names, SOUL_LOCATIONS, SOUL_USEFUL, SANITY_SOUL_ITEMS, GLYPH_LOCATION_NAMES, ITEMS, LOCATIONS, POOL_NAMES, STAGE_KEYS, TRAP_NAMES, guaranteed_names, VERSION,
+from .data import (BASE_CHAPTERS, CHARACTERS, COLORS, DLC_CHAPTERS, DEFAULT_QUOTAS, GAME_NAME, GLYPH_CHAPTERS, CHAR_SPELL_CHAPTERS, CHAR_SPELL_ITEMS, CHAR_SPELL_LOCATIONS, spell_sanity_names, SANITY_SOULS, SOUL_CHAPTERS, soul_sanity_names, SOUL_LOCATIONS, SOUL_USEFUL, SANITY_SOUL_ITEMS, GLYPH_LOCATION_NAMES, ITEMS, LOCATIONS, POOL_NAMES, STAGE_KEYS, TRAP_NAMES, guaranteed_names, VERSION,
                    chest_location_name, clear_location_name, pool_names)
-from .options import (AlucardSpellCopies, AlucardSpellMaxLevel, SomaSoulCopies, SomaSoulMaxLevel, CHARACTER_FIELDS, CHARACTER_OPTIONS, Chapter1Chests, Chapter2Chests, Chapter3Chests, Chapter4Chests,
+from .options import (CharlotteSpellCopies, CharlotteSpellMaxLevel, CharlotteSpellSanity, AlucardSpellCopies, AlucardSpellMaxLevel, SomaSoulCopies, SomaSoulMaxLevel, CHARACTER_FIELDS, CHARACTER_OPTIONS, Chapter1Chests, Chapter2Chests, Chapter3Chests, Chapter4Chests,
                       Chapter5Chests, Chapter6Chests, DLC_CHESTS, DLC_TOGGLES, MAIN_TOGGLES, Goal, HoDOptions, HardMode, IncludeDLCItems, CustomWeapons, GlyphSanity, SoulSanity, ThirdJump, ProgressivePages, MovementSpeedBonus, MPRegeneration, SubWeaponPower, SubWeaponXPMultiplier, SpellXPMultiplier, BerserkerMode, HPRegeneration, AstralMode, TrapPercentage, FoolTrap, CurseTrap)
 
 # Everything else in the pool is filler; only these speed boots count as useful.
@@ -62,10 +62,10 @@ class HoDWebWorld(WebWorld):
     option_groups = [
         OptionGroup("Goal", [Goal]),
         OptionGroup("Character Loot Pools", [CHARACTER_OPTIONS[c] for c in CHARACTERS]),
-        OptionGroup("Game", [IncludeDLCItems, CustomWeapons, GlyphSanity, SoulSanity, ThirdJump, HardMode, ProgressivePages, MovementSpeedBonus, MPRegeneration, SubWeaponPower, SubWeaponXPMultiplier, SpellXPMultiplier, BerserkerMode, HPRegeneration, AstralMode]),
+        OptionGroup("Game", [IncludeDLCItems, CustomWeapons, ThirdJump, HardMode, ProgressivePages, MovementSpeedBonus, MPRegeneration, SubWeaponPower, BerserkerMode, HPRegeneration, AstralMode]),
         OptionGroup("Traps", [TrapPercentage, FoolTrap, CurseTrap]),
-        OptionGroup("Spell Level and Quantities",
-                    [SomaSoulMaxLevel, SomaSoulCopies, AlucardSpellMaxLevel, AlucardSpellCopies]),
+        OptionGroup("Spells and Sub-Weapons",
+                    [SomaSoulMaxLevel, SomaSoulCopies, SoulSanity, AlucardSpellMaxLevel, AlucardSpellCopies, SubWeaponXPMultiplier, GlyphSanity, CharlotteSpellMaxLevel, CharlotteSpellCopies, CharlotteSpellSanity, SpellXPMultiplier]),
         OptionGroup("Main Chapters - Chapter 1 Is Always Unlocked And Is The Starting Stage",
                     [MAIN_TOGGLES[n] for n in range(2, 7)]),
         OptionGroup("DLC Chapters", [DLC_TOGGLES[n] for n in DLC_CHAPTERS]),
@@ -94,7 +94,7 @@ class HoDWorld(World):
             classification = ItemClassification.trap
         elif name in SANITY_SOUL_ITEMS and name[:-5] not in SOUL_USEFUL:
             classification = ItemClassification.filler
-        elif name in USEFUL_ITEMS or kind in ("ability", "spell", "subweapon", "soul"):
+        elif name in USEFUL_ITEMS or kind in ("ability", "spell", "subweapon", "soul", "charspell"):
             classification = ItemClassification.useful
         else:
             classification = ItemClassification.filler
@@ -111,6 +111,7 @@ class HoDWorld(World):
         if not hasattr(self, "_pool_cache"):
             self._pool_cache = pool_names(self._selected_mask(), bool(self.options.include_dlc_items.value),
                                           bool(self.options.custom_weapons.value and self.options.include_dlc_items.value))
+            self._pool_cache += [f"{n} Spell" for n in self._spell_names()]                              # extra copies can turn up as filler
             self._pool_cache += [f"{n} Soul" for n in self._soul_names() if n not in SOUL_USEFUL]     # the others can still turn up as filler
         return self._pool_cache
 
@@ -164,6 +165,26 @@ class HoDWorld(World):
         if not self._selected_mask() & (1 << CHARACTERS.index("Soma")):
             return []
         return [s for s in soul_sanity_names(int(self.options.soul_sanity.value)) if self._soul_regions(s)]
+
+    def _spell_regions(self, spell: str) -> list:
+        """Chapter regions (in this game) where the spell can be absorbed."""
+        chapters = set(self._chapters())
+        names = []
+        for chapter, hard_only in CHAR_SPELL_CHAPTERS[spell]:
+            if chapter not in chapters:
+                continue
+            if not hard_only:
+                names.append(f"Chapter {chapter}")
+            if self._hard():
+                names.append(f"Chapter {chapter} Hard")
+        return names
+
+    def _spell_names(self) -> list:
+        """Charlotte's spells that are checks and items at the chosen Spell Sanity level (none without Charlotte). A spell with none
+        of its chapters in the game is left out."""
+        if not self._selected_mask() & (1 << CHARACTERS.index("Charlotte")):
+            return []
+        return [s for s in spell_sanity_names(int(self.options.charlotte_spell_sanity.value)) if self._spell_regions(s)]
 
     def _glyph_names(self) -> list:
         """Glyphs that are items and checks: only those with a chapter in this game."""
@@ -225,6 +246,13 @@ class HoDWorld(World):
             self.multiworld.regions.append(region)
             names = self._soul_regions(soul)
             menu.connect(region, rule=lambda state, names=names: any(state.can_reach(n, "Region", self.player) for n in names))
+        for spell in self._spell_names():        # same for Charlotte's spells
+            loc_name = f"Charlotte: Absorb {spell}"
+            region = Region(f"Spell {spell}", self.player, self.multiworld)
+            region.locations.append(HoDLocation(self.player, loc_name, LOCATIONS[loc_name], region))
+            self.multiworld.regions.append(region)
+            names = self._spell_regions(spell)
+            menu.connect(region, rule=lambda state, names=names: any(state.can_reach(n, "Region", self.player) for n in names))
         for glyph in self._glyph_names():        # an absorbed glyph is reachable once one of its chapters is
             if glyph not in GLYPH_CHAPTERS:
                 continue
@@ -260,7 +288,7 @@ class HoDWorld(World):
                                                                   bool(self.options.include_dlc_items.value),
                                                                   int(self.options.soma_soul_copies.value),
                                                                   int(self.options.soma_soul_max_level.value),
-                                                                  self._glyph_names(), self._soul_names())]
+                                                                  self._glyph_names(), self._soul_names(), self._spell_names())]
         chaos_only = int(self.options.mp_regeneration.value) == 4      # exactly one Chaos Ring in this mode
         if chaos_only:
             pool.append(self.create_item("Chaos Ring"))
@@ -329,6 +357,9 @@ class HoDWorld(World):
             "glyph_sanity": self._glyph_sanity(),
             "glyph_names": self._glyph_names(),
             "soul_names": self._soul_names(),
+            "spell_names": self._spell_names(),
+            "char_spell_copies": int(self.options.charlotte_spell_copies.value),
+            "char_spell_max": int(self.options.charlotte_spell_max_level.value),
             "progressive": self._progressive(),
             "hard": self._hard(),
             "quotas": {str(k): v for k, v in self.quotas.items()},

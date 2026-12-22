@@ -158,27 +158,6 @@ Castlevania - Harmony of Despair:
     'false': 50
     'true': 0
 
-  glyph_sanity:
-    # Shanoa's glyphs that she absorbs from enemies (Ignis, Grando, Fulgur and Nitesco) become checks and items. Absorbing one
-    # sends a check, and she cannot use the glyph until its item arrives. Ignis, her starting glyph, is taken from her at the start and can be absorbed again. Her chest glyphs (Globus, Acerbatus and Luminatio)
-    # are always items. Only has an effect while Shanoa is turned on above. Off by default.
-    'false': 50
-    'true': 0
-
-  soul_sanity:
-    # Soma's enemy souls become checks and items, from the common ones up to the rarest. Absorbing a soul from an enemy sends a
-    # check, and Soma cannot use the soul until its item arrives (each item gives the number of copies set by Soma Soul Copies).
-    # The choice is the highest rarity (stars on the wiki) that is included: every soul of that many stars or fewer. Souls above it
-    # drop and work as normal. A few useful souls (Final Guard, Succubus, Medusa Head, Yorick and Minotaur) are always in the item
-    # pool when they are included; the others only turn up as filler. His boss souls are always items. Only has an effect while
-    # Soma is turned on above. Off by default.
-    'off': 50
-    one_star: 0
-    two_stars: 0
-    three_stars: 0
-    four_stars: 0
-    five_stars: 0
-
   third_jump:
     # Charlotte and Yoko, who cannot dive kick, get a third jump: one more jump in the air after the double jump. The client
     # does this while the game is running, so keep it open; nothing needs installing. Other characters are not changed.
@@ -243,35 +222,6 @@ Castlevania - Harmony of Despair:
     triple: 0
     quadruple: 0
 
-  sub_weapon_xp_multiplier:
-    # Multiplies the experience your sub-weapons earn per hit (Jonathan, Julius, Richter and Simon).
-    # 1 is the normal rate (2 xp per hit); at 100 a sub weapon levels 100x as fast (200 xp per hit).
-    # Experience you already have is not changed, and a sub-weapon still stops at level 9.
-    #
-    # You can define additional values between the minimum and maximum values.
-    # Minimum value is 1
-    # Maximum value is 100
-    1: 50
-    random: 0
-    random-low: 0 # random value weighted towards lower values
-    random-high: 0 # random value weighted towards higher values
-    random-range-1-100: 0 # random value between 1 and 100
-
-  spell_xp_multiplier:
-    # Multiplies the experience your spells earn per hit (Shanoa, Yoko, Maria and Getsu Fuma).
-    # 1 is the normal rate (2 xp per hit); at 100 a spell levels 100x as fast (200 xp per hit).
-    # Experience you already have is not changed, and a spell still stops at level 9.
-    # Charlotte, Alucard and Soma level up through extra copies instead, so this does not affect them.
-    #
-    # You can define additional values between the minimum and maximum values.
-    # Minimum value is 1
-    # Maximum value is 100
-    1: 50
-    random: 0
-    random-low: 0 # random value weighted towards lower values
-    random-high: 0 # random value weighted towards higher values
-    random-range-1-100: 0 # random value between 1 and 100
-
   berserker_mode:
     # Off: the Berserker Mail works as usual when you wear it. Berserker: always have the effect of the Berserker Mail
     # while you are in a chapter (you deal more damage and also take much more damage, because of the Mail's stat and
@@ -328,9 +278,9 @@ Castlevania - Harmony of Despair:
     'false': 0
     'true': 50
 
-  ##############################
-  # Spell Level and Quantities #
-  ##############################
+  ##########################
+  # Spells and Sub-Weapons #
+  ##########################
   soma_soul_max_level:
     # The highest level Soma's boss souls can reach from received items, not counting enemy drops. The pool always
     # holds enough copies of each soul to reach this level: with 3 copies per item and max level 9, there are 3 of
@@ -358,6 +308,20 @@ Castlevania - Harmony of Despair:
     random-high: 0 # random value weighted towards higher values
     random-range-1-9: 0 # random value between 1 and 9
 
+  soul_sanity:
+    # Soma's enemy souls become checks and items, from the common ones up to the rarest. Absorbing a soul from an enemy sends a
+    # check, and Soma cannot use the soul until its item arrives (each item gives the number of copies set by Soma Soul Copies).
+    # The choice is the highest rarity (stars on the wiki) that is included: every soul of that many stars or fewer. Souls above it
+    # drop and work as normal. A few useful souls (Final Guard, Succubus, Medusa Head, Yorick and Minotaur) are always in the item
+    # pool when they are included; the others only turn up as filler. His boss souls are always items. Only has an effect while
+    # Soma is turned on above. Off by default.
+    'off': 50
+    one_star: 0
+    two_stars: 0
+    three_stars: 0
+    four_stars: 0
+    five_stars: 0
+
   alucard_spell_max_level:
     # The highest level Alucard's dark magic can reach from received items, not counting enemy drops (a spell's
     # level is its number of copies). The pool always holds enough copies of each spell to reach this level: with
@@ -384,6 +348,83 @@ Castlevania - Harmony of Despair:
     random-low: 0 # random value weighted towards lower values
     random-high: 0 # random value weighted towards higher values
     random-range-1-9: 0 # random value between 1 and 9
+
+  sub_weapon_xp_multiplier:
+    # Multiplies the experience your sub-weapons earn per hit (Jonathan, Julius, Richter and Simon).
+    # 1 is the normal rate (2 xp per hit); at 100 a sub weapon levels 100x as fast (200 xp per hit).
+    # Experience you already have is not changed, and a sub-weapon still stops at level 9.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 100
+    1: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-100: 0 # random value between 1 and 100
+
+  glyph_sanity:
+    # Shanoa's glyphs that she absorbs from enemies (Ignis, Grando, Fulgur and Nitesco) become checks and items. Absorbing one
+    # sends a check, and she cannot use the glyph until its item arrives. Ignis, her starting glyph, is taken from her at the start and can be absorbed again. Her chest glyphs (Globus, Acerbatus and Luminatio)
+    # are always items. Only has an effect while Shanoa is turned on above. Off by default.
+    'false': 50
+    'true': 0
+
+  charlotte_spell_max_level:
+    # The highest level Charlotte's spells can reach from received items, not counting what she absorbs from enemies (a spell's
+    # level is its number of copies). Received copies never go past this level.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 9
+    9: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-9: 0 # random value between 1 and 9
+
+  charlotte_spell_copies:
+    # How many copies of one of Charlotte's spells you get each time you receive it (a spell's level is its number of copies;
+    # 9 is the maximum). Only used when Charlotte is chosen.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 9
+    1: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-9: 0 # random value between 1 and 9
+
+  charlotte_spell_sanity:
+    # Charlotte's spells become checks and items, from the common ones up to the rarest. Absorbing a spell from an enemy sends
+    # a check, and Charlotte cannot use the spell until its item arrives (each item gives the number of copies set by Charlotte
+    # Spell Copies, up to Charlotte Spell Max Level). Her starting Fireball is taken from her at the start and can be absorbed
+    # again. The choice is the highest rarity (stars on the wiki) that is included: every spell of that many stars or fewer.
+    # Spells above it drop and work as normal. Every included spell has one item in the pool. The DLC spells (Delta Spark and the
+    # three R. spells) are only included when their chapters are in the game. Only has an effect while Charlotte is turned on
+    # above. Off by default.
+    'off': 50
+    one_star: 0
+    two_stars: 0
+    three_stars: 0
+    four_stars: 0
+    five_stars: 0
+
+  spell_xp_multiplier:
+    # Multiplies the experience your spells earn per hit (Shanoa, Yoko, Maria and Getsu Fuma).
+    # 1 is the normal rate (2 xp per hit); at 100 a spell levels 100x as fast (200 xp per hit).
+    # Experience you already have is not changed, and a spell still stops at level 9.
+    # Charlotte, Alucard and Soma level up through extra copies instead, so this does not affect them.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 100
+    1: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-100: 0 # random value between 1 and 100
 
   ##########################################################################
   # Main Chapters - Chapter 1 Is Always Unlocked And Is The Starting Stage #

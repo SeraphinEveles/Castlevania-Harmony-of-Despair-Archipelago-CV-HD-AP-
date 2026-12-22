@@ -7,3 +7,10 @@
 - Final Guard, Succubus, Medusa Head, Yorick and Minotaur are marked useful and always in the pool when included; the other included souls are only added as filler.
 - Soul item ids 7313307 to 7313352, check ids 7319607 to 7319652.
 - The Soma Soul Copies description now covers enemy souls too.
+0.8.2
+- New option "Charlotte Spell Sanity" (Spells and Sub-Weapons group, off by default). With Charlotte chosen, her spells become checks ("Charlotte: Absorb <spell>") and items ("<spell> Spell"). The choice is the highest rarity included, from one star up to five stars: every spell of that many stars or fewer (26 at five stars with the DLC chapters in the game). Absorbing a spell sends its check, and the spell is taken away again until its item arrives. Her starting Fireball is taken from her at the start and can be absorbed again. Spells above the chosen rarity drop and work as normal.
+- New options "Charlotte Spell Copies" (how many copies each item gives, 1 to 9) and "Charlotte Spell Max Level" (received copies never go past it, 1 to 9), in the same group.
+- Each spell check counts as reachable once a chapter the spell's enemy appears in is open (from the wiki's enemy table; Sea Demon's Ice Fang is Hard-only in Chapter 2). Bosses use the chapter the wiki gives for the spell: Death 5, Dracula 6, Astarte 7, the R. Grim Reaper 10. Delta Spark (Chapter 7) and the three R. spells (Chapter 10) are DLC and are left alone without their chapters.
+- Every included spell has one item in the pool; further copies can turn up as filler.
+- Spell item ids 7313500 to 7313525, check ids 7319700 to 7319725.
+- The Spells and Sub-Weapons yaml group is now in character menu order: Charlotte's options sit after Shanoa's Glyph Sanity.

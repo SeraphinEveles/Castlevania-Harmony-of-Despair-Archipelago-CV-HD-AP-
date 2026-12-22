@@ -10,7 +10,7 @@ import Utils
 from CommonClient import ClientCommandProcessor, CommonContext, get_base_parser, gui_enabled, logger, server_loop
 from NetUtils import ClientStatus
 
-from .data import (ABILITY_LOCKS, COLORS, GAME_NAME, GLYPH_LOCATIONS, ITEM_BY_ID, SANITY_SOULS, SHANOA_ABSORBED, SOUL_BASE, SOUL_LOCATIONS, ITEMS, LOCATIONS, MP_REGEN_LEVELS, SUBWEAPON_POWER_LEVELS, VERSION, chest_location_name,
+from .data import (CHAR_SPELL_BASE, CHAR_SPELL_LOCATIONS, CHAR_SPELL_SLOTS, ABILITY_LOCKS, COLORS, GAME_NAME, GLYPH_LOCATIONS, ITEM_BY_ID, SANITY_SOULS, SHANOA_ABSORBED, SOUL_BASE, SOUL_LOCATIONS, ITEMS, LOCATIONS, MP_REGEN_LEVELS, SUBWEAPON_POWER_LEVELS, VERSION, chest_location_name,
                    owner_selected)
 
 LOCATION_NAME_BY_ID = {v: k for k, v in LOCATIONS.items()}
@@ -275,6 +275,9 @@ async def game_loop(ctx: HoDContext):
             for sname in ctx.slot_data["soul_names"]:
                 sslot = SANITY_SOULS[sname]
                 glyphs.append((SOUL_BASE + sslot, SOUL_LOCATIONS[f"Soma: Absorb {sname}"], ITEMS[f"{sname} Soul"][0] in got))
+        for pname in ctx.slot_data.get("spell_names", []):
+            glyphs.append((CHAR_SPELL_BASE + CHAR_SPELL_SLOTS[pname], CHAR_SPELL_LOCATIONS[f"Charlotte: Absorb {pname}"],
+                           ITEMS[f"{pname} Spell"][0] in got))
         mode = int(ctx.slot_data.get("mp_regen", 0))
         mp_regen = MP_REGEN_LEVELS.get(mode, 0.0)
         if mode == 4 and ITEMS["Chaos Ring"][0] not in got:      # needs the Chaos Ring item, not equipped
@@ -296,6 +299,8 @@ async def game_loop(ctx: HoDContext):
             "spell_max": int(ctx.slot_data.get("spell_max", 9)),
             "soul_copies": int(ctx.slot_data.get("soul_copies", 1)),
             "soul_max": int(ctx.slot_data.get("soul_max", 9)),
+            "char_spell_copies": int(ctx.slot_data.get("char_spell_copies", 1)),
+            "char_spell_max": int(ctx.slot_data.get("char_spell_max", 9)),
             "speed_bonus": int(ctx.slot_data.get("speed_bonus", 0)),
             "mp_regen": mp_regen,
             "subweapon_power": SUBWEAPON_POWER_LEVELS.get(int(ctx.slot_data.get("subweapon_power", 0)), 0.0),
