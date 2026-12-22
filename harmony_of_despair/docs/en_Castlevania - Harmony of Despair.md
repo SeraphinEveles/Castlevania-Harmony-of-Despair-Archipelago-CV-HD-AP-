@@ -29,7 +29,15 @@ included). Soma and Alucard have the most swappable weapons, Shanoa has Lapiste 
 accessories. If you turn every character off, only equipment that nearly everyone can use is used.
 
 When Shanoa is chosen, her chest glyphs Globus, Acerbatus and Luminatio are always in the pool (one copy each). The glyphs she
-absorbs from enemies are not items.
+absorbs from enemies are not items, unless Glyph Sanity is on.
+
+## Glyph Sanity
+
+With Glyph Sanity on and Shanoa chosen, the glyphs she absorbs from enemies (Ignis, Grando, Fulgur and Nitesco) become checks and items.
+Absorbing one sends a check and the client takes the glyph away again; it comes back when its item arrives. Ignis, her starting glyph,
+is taken from her at the start. Ignis, Grando and Fulgur can be gotten in chapters 2, 4, 5, 6 and 8 and Nitesco in chapters 5, 6 and 7, and their
+checks only count as reachable once one of those chapters is open; a glyph with none of its chapters in your game is left alone. If Shanoa
+already owns one of these glyphs when the client first looks, it is taken away without a check.
 
 ## DLC items
 

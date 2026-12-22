@@ -10,6 +10,8 @@ from .data import (CUSTOM_WHIP_PAIRS, CHEST_COLORS_BY_KIND, CHEST_KIND_OFF, CHES
                    HARD_UNLOCK_ADDR, LOCK_SIBLINGS, POOL_PAGES, STAGE_FLAG_BASE, STAGE_INDEX_ADDR, DEFAULT_QUOTAS, SPEED_OFFSET, MP_REGEN_OFFSET, SUBWEAPON_POWER_OFFSETS, BERSERKER_OFFSET, BERSERKER_DEBUFF_CAPS, BERSERKER_BONUS, HP_REGEN_OFFSETS, ASTRAL_OFFSET, ASTRAL_HP_REGEN, SPEED_WINDOWS, JUMP_FLAG_OFFSET, JUMP_GROUND_OFFSETS, THIRD_JUMP_MODULES, XP_BASE, XP_RECORD_SIZE, XP_RECORD_COUNT, XP_RECORDS, XP_SUB_WORDS, XP_CAP, XP_MAX_STEP, WEAPON_BASE, TRAP_EFFECTS, TRAP_SECONDS,
                    chest_location_name, clear_location_name)
 from .icons import IconSwap
+
+LOCATION_NAME_BY_ID = {v: k for k, v in LOCATIONS.items()}
 from .text import TextSwap
 from .pine import Pine, PineError, f32, scan_pages, scan_range, scan_speed_objects, scan_player_objects
 
@@ -48,6 +50,7 @@ class HoDGame:
         self.xp_prev: Optional[List[int]] = None     # experience numbers at the last look
         self.xp_stage = -1
         self.xp_told = set()
+        self.glyph_prev: Dict[int, int] = {}      # glyph address -> the value we last saw or wrote (Glyph Sanity)
         self.trap_queue: List[int] = []         # traps received and waiting for a chapter
         self.trap_active: Dict[int, list] = {}  # trap kind -> [end time, effects blocks it was written to]
         self.trap_stage = -1
@@ -556,6 +559,26 @@ class HoDGame:
         except Exception as e:      # PineError etc.: the old popup search still runs
             self.log(f"Could not hide a money chest's amount ({e}).")
 
+    def _glyphs(self, p, st: dict, checked: Set[int], res: dict):
+        """Glyph Sanity. st["glyphs"] = (address, location id, item received). A glyph the game puts in Shanoa's glyph table
+        (the byte goes up from what we last saw) counts as absorbed: the check is sent, and the glyph is taken away again
+        until its item arrives. A glyph already in the table when the client first looks is simply taken away."""
+        glyphs = st.get("glyphs") or ()
+        if not glyphs:
+            self.glyph_prev.clear()
+            return
+        for addr, loc, have in glyphs:
+            cur = p.read8(addr)
+            prev = self.glyph_prev.get(addr)
+            if loc is not None and prev is not None and cur > prev and loc not in checked and loc not in self.sent:
+                self.sent.add(loc)
+                res["new_locations"].append(loc)
+                self.log(f"Absorbed a glyph (check {LOCATION_NAME_BY_ID.get(loc, loc)}).")
+            if not have and cur != 0:
+                p.write8(addr, 0)
+                cur = 0
+            self.glyph_prev[addr] = cur
+
     def _apply_item(self, item_id: int):
         name, kind, payload = ITEM_BY_ID[item_id]
         p = self.pine
@@ -583,6 +606,8 @@ class HoDGame:
         elif kind == "ability":
             if p.read8(payload) == 0:           # keep a level the move has already earned
                 p.write8(payload, 0x13)
+            if payload in self.glyph_prev:      # Glyph Sanity: our own write is not an absorb
+                self.glyph_prev[payload] = p.read8(payload)
         elif kind == "gold":
             p.write32(GOLD_ADDR, min(p.read32(GOLD_ADDR) + payload, MAX_GOLD))
         elif kind == "trap":
@@ -670,6 +695,7 @@ class HoDGame:
         self._speed(st, stage, now)
         self._third_jump(st, stage, now)
         self._xp(p, st, stage)
+        self._glyphs(p, st, checked, res)
         self._traps(stage, now)
         hard = bool((word >> 16) & 0xFF)
         if stage != self.stage or hard != self.hard or not self.objs:

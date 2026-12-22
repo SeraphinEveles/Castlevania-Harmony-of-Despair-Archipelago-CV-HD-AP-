@@ -44,6 +44,14 @@ class CustomWeapons(Toggle):
     default = 0
 
 
+class GlyphSanity(Toggle):
+    """Shanoa's glyphs that she absorbs from enemies (Ignis, Grando, Fulgur and Nitesco) become checks and items. Absorbing one
+    sends a check, and she cannot use the glyph until its item arrives. Ignis, her starting glyph, is taken from her at the start and can be absorbed again. Her chest glyphs (Globus, Acerbatus and Luminatio)
+    are always items. Only has an effect while Shanoa is turned on above. Off by default."""
+    display_name = "Glyph Sanity"
+    default = 0
+
+
 class ThirdJump(Toggle):
     """Charlotte and Yoko, who cannot dive kick, get a third jump: one more jump in the air after the double jump. The client
     does this while the game is running, so keep it open; nothing needs installing. Other characters are not changed.
@@ -360,6 +368,7 @@ class HoDOptions(PerGameCommonOptions):
     getsu_fuma: CHARACTER_OPTIONS["Getsu Fuma"]
     include_dlc_items: IncludeDLCItems
     custom_weapons: CustomWeapons
+    glyph_sanity: GlyphSanity
     third_jump: ThirdJump
     progressive_pages: ProgressivePages
     hard_mode: HardMode

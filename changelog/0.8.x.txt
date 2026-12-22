@@ -1,0 +1,3 @@
+0.8.0
+- New option "Glyph Sanity" (Game group, off by default). With Shanoa chosen, the glyphs she absorbs from enemies (Ignis, Grando, Fulgur and Nitesco) become checks and items. Absorbing one sends a check and the glyph is taken away again until its item arrives. Ignis, her starting glyph, is taken from her at the start. Each check counts as reachable once one of its chapters is open (Ignis, Grando and Fulgur: 2, 4, 5, 6, 8; Nitesco: 5, 6, 7); a glyph with none of its chapters in the game is left alone.
+- New items Ignis, Grando, Fulgur and Nitesco (ids 7313403 to 7313406) and checks "Shanoa: Absorb <glyph>" (ids 7319500 to 7319503).

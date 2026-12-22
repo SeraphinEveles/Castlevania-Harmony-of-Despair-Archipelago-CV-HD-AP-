@@ -10,7 +10,7 @@ import Utils
 from CommonClient import ClientCommandProcessor, CommonContext, get_base_parser, gui_enabled, logger, server_loop
 from NetUtils import ClientStatus
 
-from .data import (ABILITY_LOCKS, COLORS, GAME_NAME, ITEM_BY_ID, ITEMS, LOCATIONS, MP_REGEN_LEVELS, SUBWEAPON_POWER_LEVELS, VERSION, chest_location_name,
+from .data import (ABILITY_LOCKS, COLORS, GAME_NAME, GLYPH_LOCATIONS, ITEM_BY_ID, SHANOA_ABSORBED, ITEMS, LOCATIONS, MP_REGEN_LEVELS, SUBWEAPON_POWER_LEVELS, VERSION, chest_location_name,
                    owner_selected)
 
 LOCATION_NAME_BY_ID = {v: k for k, v in LOCATIONS.items()}
@@ -265,6 +265,12 @@ async def game_loop(ctx: HoDContext):
         got = {i.item for i in ctx.items_received}
         locks = [addr for name, addr in ABILITY_LOCKS.items()
                  if owner_selected(name, mask) and ITEMS[name][0] not in got]
+        glyphs = []
+        if ctx.slot_data.get("glyph_sanity"):
+            active = set(ctx.slot_data.get("glyph_names", []))
+            for gname, gaddr in SHANOA_ABSORBED.items():
+                if gname in active:
+                    glyphs.append((gaddr, GLYPH_LOCATIONS[gname], ITEMS[gname][0] in got))
         mode = int(ctx.slot_data.get("mp_regen", 0))
         mp_regen = MP_REGEN_LEVELS.get(mode, 0.0)
         if mode == 4 and ITEMS["Chaos Ring"][0] not in got:      # needs the Chaos Ring item, not equipped
@@ -279,6 +285,7 @@ async def game_loop(ctx: HoDContext):
             "goal": int(ctx.slot_data.get("goal", 0)),
             "chapters": list(ctx.slot_data.get("chapters", [1, 2, 3, 4, 5, 6])),
             "locks": locks,
+            "glyphs": glyphs,
             "fresh": ctx.applied == 0,
             "soma": bool(int(ctx.slot_data.get("characters", 0)) & 1),
             "spell_copies": int(ctx.slot_data.get("spell_copies", 1)),

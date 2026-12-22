@@ -2,7 +2,7 @@
 from .items_data import (ARMOR, ARMOR_USERS, CONSUMABLES, CUSTOM_WEAPON_USERS, CUSTOM_WEAPONS, CUSTOM_WHIP_PAIRS, DLC_ARMOR, DLC_ARMOR_USERS,
                          DLC_WEAPON_USERS, DLC_WEAPONS, WEAPON_USERS, WEAPONS)
 
-VERSION = "0.7.2"
+VERSION = "0.8.0"
 GAME_NAME = "Castlevania - Harmony of Despair"
 BASE_ID = 7_310_000
 
@@ -120,6 +120,18 @@ for i, (name, addr) in enumerate(SHANOA_GLYPHS.items()):
     ITEMS[name] = (BASE_ID + 3400 + i, "ability", addr)      # set to 0x13 when received
     ABILITY_OWNER[name] = ("Shanoa",)
 
+# Glyph Sanity: the glyphs Shanoa absorbs from enemies. Absorbing one sends a check, the glyph is held back until its item arrives.
+# Ignis is also her starting glyph, so it is taken from her at the start.
+SHANOA_ABSORBED = {"Grando": 0xC9549E, "Fulgur": 0xC9549F, "Nitesco": 0xC954A0, "Ignis": 0xC9549D}
+for i, (name, addr) in enumerate(SHANOA_ABSORBED.items()):
+    ITEMS[name] = (BASE_ID + 3403 + i, "ability", addr)
+    ABILITY_OWNER[name] = ("Shanoa",)
+GLYPH_LOCATIONS = {name: BASE_ID + 9500 + i for i, name in enumerate(SHANOA_ABSORBED)}      # name -> location id
+GLYPH_LOCATION_NAMES = {name: f"Shanoa: Absorb {name}" for name in SHANOA_ABSORBED}
+GLYPH_SANITY_ITEMS = frozenset(SHANOA_ABSORBED)
+# Chapters where each absorbed glyph can be gotten (a glyph none of whose chapters is in the game is left out entirely).
+GLYPH_CHAPTERS = {"Grando": (2, 4, 5, 6, 8), "Fulgur": (2, 4, 5, 6, 8), "Nitesco": (5, 6, 7), "Ignis": (2, 4, 5, 6, 8)}
+
 ITEM_BY_ID = {v[0]: (k, v[1], v[2]) for k, v in ITEMS.items()}
 
 # Items that can appear in the random pool (everything we know, no spells/souls, no gold bundles)
@@ -192,13 +204,15 @@ DLC_GUARANTEED = {"Apollonian Ring": 2, "Artemisian Ring": 2}
 
 
 def guaranteed_names(selected_mask: int, spell_copies: int = 1, spell_max: int = 9, dlc: bool = True,
-                     soul_copies: int = 1, soul_max: int = 9) -> list:
+                     soul_copies: int = 1, soul_max: int = 9, glyph_names=()) -> list:
     """Ability items that are always in the pool, for every chosen character that has any. Alucard's spells come
     in as many copies as it takes to reach the max level (each item gives spell_copies levels)."""
     spell_items = -(-spell_max // max(spell_copies, 1))
     soul_items = -(-soul_max // max(soul_copies, 1))
     out = []
     for name in ABILITY_OWNER:
+        if name in GLYPH_SANITY_ITEMS and name not in glyph_names:
+            continue
         if owner_selected(name, selected_mask):
             out += [name] * (spell_items if name in ALUCARD_SPELLS else soul_items if name in SOUL_ITEM_NAMES else 1)
     if selected_mask & (1 << CHARACTERS.index("Shanoa")):
@@ -307,3 +321,7 @@ POPUP_EMPTY = "Empty"       # nothing left to send for this chest
 POPUP_SEARCH = 0x800000     # if the text is not at POPUP_ADDR, look this far on each side for the reward's name
 POPUP_ICON_OFF = 0x78       # the icon object's pointer sits this far after the text; gold popups have 0 there and no icon
 POPUP_LEN_OFF = 0x13        # the byte after the text holds the name's length (used to check this is the popup)
+
+
+for _g, _id in GLYPH_LOCATIONS.items():
+    LOCATIONS[GLYPH_LOCATION_NAMES[_g]] = _id

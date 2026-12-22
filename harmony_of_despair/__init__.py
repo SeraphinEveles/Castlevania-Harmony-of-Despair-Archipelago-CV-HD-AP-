@@ -6,10 +6,10 @@ from worlds.AutoWorld import WebWorld, World
 
 from Options import OptionGroup
 
-from .data import (BASE_CHAPTERS, CHARACTERS, COLORS, DLC_CHAPTERS, DEFAULT_QUOTAS, GAME_NAME, ITEMS, LOCATIONS, POOL_NAMES, STAGE_KEYS, TRAP_NAMES, guaranteed_names, VERSION,
+from .data import (BASE_CHAPTERS, CHARACTERS, COLORS, DLC_CHAPTERS, DEFAULT_QUOTAS, GAME_NAME, GLYPH_CHAPTERS, GLYPH_LOCATION_NAMES, ITEMS, LOCATIONS, POOL_NAMES, STAGE_KEYS, TRAP_NAMES, guaranteed_names, VERSION,
                    chest_location_name, clear_location_name, pool_names)
 from .options import (AlucardSpellCopies, AlucardSpellMaxLevel, SomaSoulCopies, SomaSoulMaxLevel, CHARACTER_FIELDS, CHARACTER_OPTIONS, Chapter1Chests, Chapter2Chests, Chapter3Chests, Chapter4Chests,
-                      Chapter5Chests, Chapter6Chests, DLC_CHESTS, DLC_TOGGLES, MAIN_TOGGLES, Goal, HoDOptions, HardMode, IncludeDLCItems, CustomWeapons, ThirdJump, ProgressivePages, MovementSpeedBonus, MPRegeneration, SubWeaponPower, SubWeaponXPMultiplier, SpellXPMultiplier, BerserkerMode, HPRegeneration, AstralMode, TrapPercentage, FoolTrap, CurseTrap)
+                      Chapter5Chests, Chapter6Chests, DLC_CHESTS, DLC_TOGGLES, MAIN_TOGGLES, Goal, HoDOptions, HardMode, IncludeDLCItems, CustomWeapons, GlyphSanity, ThirdJump, ProgressivePages, MovementSpeedBonus, MPRegeneration, SubWeaponPower, SubWeaponXPMultiplier, SpellXPMultiplier, BerserkerMode, HPRegeneration, AstralMode, TrapPercentage, FoolTrap, CurseTrap)
 
 # Everything else in the pool is filler; only these speed boots count as useful.
 USEFUL_ITEMS = frozenset({"Mercury Boots", "Winged Boots", "Sonic Boots", "Berserker Mail", "Alucard Sword +1",
@@ -62,7 +62,7 @@ class HoDWebWorld(WebWorld):
     option_groups = [
         OptionGroup("Goal", [Goal]),
         OptionGroup("Character Loot Pools", [CHARACTER_OPTIONS[c] for c in CHARACTERS]),
-        OptionGroup("Game", [IncludeDLCItems, CustomWeapons, ThirdJump, HardMode, ProgressivePages, MovementSpeedBonus, MPRegeneration, SubWeaponPower, SubWeaponXPMultiplier, SpellXPMultiplier, BerserkerMode, HPRegeneration, AstralMode]),
+        OptionGroup("Game", [IncludeDLCItems, CustomWeapons, GlyphSanity, ThirdJump, HardMode, ProgressivePages, MovementSpeedBonus, MPRegeneration, SubWeaponPower, SubWeaponXPMultiplier, SpellXPMultiplier, BerserkerMode, HPRegeneration, AstralMode]),
         OptionGroup("Traps", [TrapPercentage, FoolTrap, CurseTrap]),
         OptionGroup("Spell Level and Quantities",
                     [SomaSoulMaxLevel, SomaSoulCopies, AlucardSpellMaxLevel, AlucardSpellCopies]),
@@ -139,6 +139,16 @@ class HoDWorld(World):
             quotas[chapter] = merged
         return quotas
 
+    def _glyph_sanity(self) -> bool:
+        return bool(self.options.glyph_sanity.value) and bool(self._selected_mask() & (1 << CHARACTERS.index("Shanoa")))
+
+    def _glyph_names(self) -> list:
+        """Glyphs that are items and checks: only those with a chapter in this game."""
+        if not self._glyph_sanity():
+            return []
+        chapters = set(self._chapters())
+        return [g for g, cs in GLYPH_CHAPTERS.items() if chapters & set(cs)]
+
     def _hard(self) -> bool:
         return bool(self.options.hard_mode.value)
 
@@ -185,6 +195,17 @@ class HoDWorld(World):
             self._add_chapter_region(menu, chapter, False)
             if self._hard():
                 self._add_chapter_region(menu, chapter, True)
+        for glyph in self._glyph_names():        # an absorbed glyph is reachable once one of its chapters is
+            if glyph not in GLYPH_CHAPTERS:
+                continue
+            loc_name = GLYPH_LOCATION_NAMES[glyph]
+            region = Region(f"Glyph {glyph}", self.player, self.multiworld)
+            region.locations.append(HoDLocation(self.player, loc_name, LOCATIONS[loc_name], region))
+            self.multiworld.regions.append(region)
+            names = [f"Chapter {c}" for c in GLYPH_CHAPTERS[glyph] if c in self._chapters()]
+            if self._hard():
+                names += [n + " Hard" for n in names]
+            menu.connect(region, rule=lambda state, names=names: any(state.can_reach(n, "Region", self.player) for n in names))
 
     def _progressive(self) -> bool:
         return bool(self.options.progressive_pages.value)
@@ -208,7 +229,8 @@ class HoDWorld(World):
                                                                   int(self.options.alucard_spell_max_level.value),
                                                                   bool(self.options.include_dlc_items.value),
                                                                   int(self.options.soma_soul_copies.value),
-                                                                  int(self.options.soma_soul_max_level.value))]
+                                                                  int(self.options.soma_soul_max_level.value),
+                                                                  self._glyph_names())]
         chaos_only = int(self.options.mp_regeneration.value) == 4      # exactly one Chaos Ring in this mode
         if chaos_only:
             pool.append(self.create_item("Chaos Ring"))
@@ -274,6 +296,8 @@ class HoDWorld(World):
             "dlc": bool(self.options.include_dlc_items.value),
             "custom_weapons": bool(self.options.custom_weapons.value and self.options.include_dlc_items.value),
             "third_jump": bool(self.options.third_jump.value),
+            "glyph_sanity": self._glyph_sanity(),
+            "glyph_names": self._glyph_names(),
             "progressive": self._progressive(),
             "hard": self._hard(),
             "quotas": {str(k): v for k, v in self.quotas.items()},
