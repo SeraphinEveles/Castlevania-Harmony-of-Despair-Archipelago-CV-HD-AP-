@@ -560,20 +560,22 @@ class HoDGame:
             self.log(f"Could not hide a money chest's amount ({e}).")
 
     def _glyphs(self, p, st: dict, checked: Set[int], res: dict):
-        """Glyph Sanity. st["glyphs"] = (address, location id, item received). A glyph the game puts in Shanoa's glyph table
+        """Glyph Sanity and Soul Sanity. st["glyphs"] = (address, location id, item received). A glyph or soul the game puts in the table
         (the byte goes up from what we last saw) counts as absorbed: the check is sent, and the glyph is taken away again
         until its item arrives. A glyph already in the table when the client first looks is simply taken away."""
         glyphs = st.get("glyphs") or ()
         if not glyphs:
             self.glyph_prev.clear()
             return
+        lo = min(g[0] for g in glyphs) & ~3
+        blob = p.read_bytes_fast(lo, ((max(g[0] for g in glyphs) - lo) | 3) + 1)        # one read for all of them
         for addr, loc, have in glyphs:
-            cur = p.read8(addr)
+            cur = blob[addr - lo]
             prev = self.glyph_prev.get(addr)
             if loc is not None and prev is not None and cur > prev and loc not in checked and loc not in self.sent:
                 self.sent.add(loc)
                 res["new_locations"].append(loc)
-                self.log(f"Absorbed a glyph (check {LOCATION_NAME_BY_ID.get(loc, loc)}).")
+                self.log(f"Absorbed: {LOCATION_NAME_BY_ID.get(loc, loc)}.")
             if not have and cur != 0:
                 p.write8(addr, 0)
                 cur = 0
@@ -599,6 +601,8 @@ class HoDGame:
             cur = p.read8(addr) >> 4
             count = max(cur, min(cur + getattr(self, "soul_copies", 1), getattr(self, "soul_max", 9)))   # never lowers a level already earned
             p.write8(addr, (count << 4) | 3)
+            if addr in self.glyph_prev:          # Soul Sanity: our own write is not an absorb
+                self.glyph_prev[addr] = p.read8(addr)
         elif kind == "subweapon":
             addr = SUBWEAPON_BASE + payload
             if p.read8(addr) == 0:              # keep the level of one you already own

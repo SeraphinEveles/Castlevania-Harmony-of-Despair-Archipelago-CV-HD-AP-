@@ -3,7 +3,7 @@
 An [Archipelago](https://archipelago.gg) multiworld implementation for **Castlevania: Harmony of Despair** (PS3, played in
 RPCS3). The game is controlled through RPCS3's PINE (IPC) server, so nothing is installed into the game for the core randomizer.
 
-**Status: in development, version 0.8.0.** It is playable but not finished: expect rough edges and report them as issues.
+**Status: in development, version 0.8.1.** It is playable but not finished: expect rough edges and report them as issues.
 Tested with Archipelago 0.6.8, RPCS3 0.0.44 on the LLVM recompiler, and the digital game (title ID NPUB30505).
 
 ## What is randomized
@@ -17,7 +17,7 @@ chests are blocked.
 - **Hard Mode** is an option: the "Hard Mode + Chapter 1 Hard Page" item opens the Hard toggle, and each Hard chapter has its own
   Hard Page and its own set of locations.
 - **Goals:** clear every enabled chapter on Normal, on Hard, or both.
-- **Game options:** Movement Speed Bonus, MP and HP Regeneration, Sub-Weapon Power, Sub-Weapon and Spell XP Multipliers, Glyph Sanity, Berserker and Astral modes, Fool and Curse
+- **Game options:** Movement Speed Bonus, MP and HP Regeneration, Sub-Weapon Power, Sub-Weapon and Spell XP Multipliers, Glyph Sanity, Soul Sanity, Berserker and Astral modes, Fool and Curse
   traps, Third Jump (Charlotte and Yoko get one more jump in the air) and Custom Weapons.
 - **Chest popups** read "AP Item" or "Empty" instead of the real item.
 

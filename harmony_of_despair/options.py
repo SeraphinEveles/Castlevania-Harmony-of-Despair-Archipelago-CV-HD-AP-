@@ -52,6 +52,23 @@ class GlyphSanity(Toggle):
     default = 0
 
 
+class SoulSanity(Choice):
+    """Soma's enemy souls become checks and items, from the common ones up to the rarest. Absorbing a soul from an enemy sends a
+    check, and Soma cannot use the soul until its item arrives (each item gives the number of copies set by Soma Soul Copies).
+    The choice is the highest rarity (stars on the wiki) that is included: every soul of that many stars or fewer. Souls above it
+    drop and work as normal. A few useful souls (Final Guard, Succubus, Medusa Head, Yorick and Minotaur) are always in the item
+    pool when they are included; the others only turn up as filler. His boss souls are always items. Only has an effect while
+    Soma is turned on above. Off by default."""
+    display_name = "Soul Sanity"
+    option_off = 0
+    option_one_star = 1
+    option_two_stars = 2
+    option_three_stars = 3
+    option_four_stars = 4
+    option_five_stars = 5
+    default = 0
+
+
 class ThirdJump(Toggle):
     """Charlotte and Yoko, who cannot dive kick, get a third jump: one more jump in the air after the double jump. The client
     does this while the game is running, so keep it open; nothing needs installing. Other characters are not changed.
@@ -206,8 +223,8 @@ class AlucardSpellMaxLevel(Range):
 
 
 class SomaSoulCopies(Range):
-    """How many levels of one of Soma's boss souls you get each time you receive it (a soul's level is its number
-    of copies; 9 is the maximum). Only used when Soma is chosen."""
+    """How many levels of one of Soma's souls (boss souls, and the enemy souls with Soul Sanity) you get each time you
+    receive it (a soul's level is its number of copies; 9 is the maximum). Only used when Soma is chosen."""
     display_name = "Soma Soul Copies"
     range_start = 1
     range_end = 9
@@ -369,6 +386,7 @@ class HoDOptions(PerGameCommonOptions):
     include_dlc_items: IncludeDLCItems
     custom_weapons: CustomWeapons
     glyph_sanity: GlyphSanity
+    soul_sanity: SoulSanity
     third_jump: ThirdJump
     progressive_pages: ProgressivePages
     hard_mode: HardMode

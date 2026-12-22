@@ -1,3 +1,9 @@
 0.8.0
 - New option "Glyph Sanity" (Game group, off by default). With Shanoa chosen, the glyphs she absorbs from enemies (Ignis, Grando, Fulgur and Nitesco) become checks and items. Absorbing one sends a check and the glyph is taken away again until its item arrives. Ignis, her starting glyph, is taken from her at the start. Each check counts as reachable once one of its chapters is open (Ignis, Grando and Fulgur: 2, 4, 5, 6, 8; Nitesco: 5, 6, 7); a glyph with none of its chapters in the game is left alone.
 - New items Ignis, Grando, Fulgur and Nitesco (ids 7313403 to 7313406) and checks "Shanoa: Absorb <glyph>" (ids 7319500 to 7319503).
+0.8.1
+- New option "Soul Sanity" (Game group, off by default). With Soma chosen, his enemy souls become checks ("Soma: Absorb <soul>") and items ("<soul> Soul"). The choice is the highest rarity included, from one star up to five stars: every soul of that many stars or fewer (46 souls at five stars). Absorbing a soul sends its check, and the soul is taken away again until its item arrives. Each item gives the number of copies set by Soma Soul Copies (up to 9). Souls above the chosen rarity drop and work as normal. His boss souls are unchanged: always items, with or without the option.
+- Each soul check counts as reachable once a chapter the soul drops in is open (from the wiki's enemy table; a few drop only on Hard in a chapter, such as Sea Demon in Chapter 2). A soul with none of its chapters in the game is left alone.
+- Final Guard, Succubus, Medusa Head, Yorick and Minotaur are marked useful and always in the pool when included; the other included souls are only added as filler.
+- Soul item ids 7313307 to 7313352, check ids 7319607 to 7319652.
+- The Soma Soul Copies description now covers enemy souls too.

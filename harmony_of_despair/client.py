@@ -10,7 +10,7 @@ import Utils
 from CommonClient import ClientCommandProcessor, CommonContext, get_base_parser, gui_enabled, logger, server_loop
 from NetUtils import ClientStatus
 
-from .data import (ABILITY_LOCKS, COLORS, GAME_NAME, GLYPH_LOCATIONS, ITEM_BY_ID, SHANOA_ABSORBED, ITEMS, LOCATIONS, MP_REGEN_LEVELS, SUBWEAPON_POWER_LEVELS, VERSION, chest_location_name,
+from .data import (ABILITY_LOCKS, COLORS, GAME_NAME, GLYPH_LOCATIONS, ITEM_BY_ID, SANITY_SOULS, SHANOA_ABSORBED, SOUL_BASE, SOUL_LOCATIONS, ITEMS, LOCATIONS, MP_REGEN_LEVELS, SUBWEAPON_POWER_LEVELS, VERSION, chest_location_name,
                    owner_selected)
 
 LOCATION_NAME_BY_ID = {v: k for k, v in LOCATIONS.items()}
@@ -271,6 +271,10 @@ async def game_loop(ctx: HoDContext):
             for gname, gaddr in SHANOA_ABSORBED.items():
                 if gname in active:
                     glyphs.append((gaddr, GLYPH_LOCATIONS[gname], ITEMS[gname][0] in got))
+        if ctx.slot_data.get("soul_names"):
+            for sname in ctx.slot_data["soul_names"]:
+                sslot = SANITY_SOULS[sname]
+                glyphs.append((SOUL_BASE + sslot, SOUL_LOCATIONS[f"Soma: Absorb {sname}"], ITEMS[f"{sname} Soul"][0] in got))
         mode = int(ctx.slot_data.get("mp_regen", 0))
         mp_regen = MP_REGEN_LEVELS.get(mode, 0.0)
         if mode == 4 and ITEMS["Chaos Ring"][0] not in got:      # needs the Chaos Ring item, not equipped

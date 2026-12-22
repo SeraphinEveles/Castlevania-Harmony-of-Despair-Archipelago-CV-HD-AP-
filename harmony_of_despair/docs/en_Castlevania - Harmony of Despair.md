@@ -39,6 +39,15 @@ is taken from her at the start. Ignis, Grando and Fulgur can be gotten in chapte
 checks only count as reachable once one of those chapters is open; a glyph with none of its chapters in your game is left alone. If Shanoa
 already owns one of these glyphs when the client first looks, it is taken away without a check.
 
+## Soul Sanity
+
+Soul Sanity picks how many of Soma's enemy souls become checks and items, by rarity (the stars the wiki gives each soul): off, or
+every soul of one star or fewer, two or fewer, up to five. A soul at or below the chosen rarity works like this: absorbing it sends a
+check ("Soma: Absorb <soul>") and the client takes the soul away again; it comes back when its item arrives, with the number of copies
+set by Soma Soul Copies. Souls above the chosen rarity drop and work as normal. Final Guard, Succubus, Medusa Head, Yorick and Minotaur
+are always in the item pool when they are included; the other included souls only turn up as filler. His boss souls are items with or
+without this option. Each check counts as reachable once a chapter the soul drops in is open (Hard-only drops need that Hard chapter), and a soul with none of its chapters in your game is left alone. If Soma already owns an included soul when the client first looks, it is taken away without a check.
+
 ## DLC items
 
 The option "Include DLC Items" adds equipment from the downloadable content (for example the "+1" weapons, Dextro and

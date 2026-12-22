@@ -2,7 +2,7 @@
 from .items_data import (ARMOR, ARMOR_USERS, CONSUMABLES, CUSTOM_WEAPON_USERS, CUSTOM_WEAPONS, CUSTOM_WHIP_PAIRS, DLC_ARMOR, DLC_ARMOR_USERS,
                          DLC_WEAPON_USERS, DLC_WEAPONS, WEAPON_USERS, WEAPONS)
 
-VERSION = "0.8.0"
+VERSION = "0.8.1"
 GAME_NAME = "Castlevania - Harmony of Despair"
 BASE_ID = 7_310_000
 
@@ -170,6 +170,70 @@ for _boss, _slot in BOSS_SOULS.items():
     ITEMS[f"{_boss} Soul"] = (BASE_ID + 3300 + _slot, "soul", _slot)
     ABILITY_OWNER[f"{_boss} Soul"] = ("Soma",)
 SOUL_ITEM_NAMES = frozenset(f"{b} Soul" for b in BOSS_SOULS)
+# Soul Sanity: Soma's enemy souls (the 46 after the seven boss souls in soulset.dat; slot = record number). Absorbing one sends a
+# check and the soul is held back until its item arrives. SOUL_USEFUL are always in the pool (one copy), the rest only as filler.
+SANITY_SOULS = {'Sea Demon': 7, 'Axe Knight': 8, 'Amalaric Sniper': 9, 'Aliorumnas': 10, 'Spittle Bone': 11, 'Imp': 12, 'Une': 13, 'Ectoplasm': 14, 'Malachi': 15, 'Glasya Labolas': 16, 'Gurkha Master': 17, 'Ghost': 18, 'Succubus': 19, 'Yorick': 20, 'Thunder Demon': 21, 'Man-eating Plant': 22, 'Skeleton': 23, 'Skeleton Gunman': 24, 'Nova Skeleton': 25, 'Specter': 26, 'Zombie': 27, 'Cave Troll': 28, 'Disc Armor': 29, 'Treant': 30, 'Fleaman': 31, 'Harpy': 32, 'Bat': 33, 'Merman': 34, 'Peeping Eye': 35, 'Final Guard': 36, 'Buer': 37, 'The Creature': 38, 'Fire Demon': 39, 'Frozen Shade': 40, 'Persephone': 41, 'Bone Pillar': 42, 'White Dragon': 43, 'Mummy': 44, 'Minotaur': 45, 'Mimic': 46, 'Medusa Head': 47, 'Moldy Corpse': 48, 'Lerajie': 49, 'Witch': 50, 'Dullahan': 51, 'Dead Warrior': 52}
+SOUL_USEFUL = frozenset({"Final Guard", "Succubus", "Medusa Head", "Yorick", "Minotaur"})      # names (without " Soul"), always in the pool
+SOUL_RARITY = {'Peeping Eye': 5, 'Final Guard': 4, 'Succubus': 4, 'Treant': 4, 'The Creature': 4, 'Nova Skeleton': 3, 'Disc Armor': 3, 'Mummy': 3, 'Lerajie': 3, 'Witch': 3, 'Dullahan': 3, 'Buer': 3, 'White Dragon': 3, 'Medusa Head': 3, 'Ectoplasm': 3, 'Zombie': 3, 'Mimic': 3, 'Dead Warrior': 3, 'Sea Demon': 2, 'Malachi': 2, 'Gurkha Master': 2, 'Yorick': 2, 'Thunder Demon': 2, 'Skeleton Gunman': 2, 'Specter': 2, 'Harpy': 2, 'Fire Demon': 2, 'Frozen Shade': 2, 'Ghost': 2, 'Bat': 2, 'Persephone': 2, 'Aliorumnas': 2, 'Imp': 2, 'Bone Pillar': 2, 'Minotaur': 2, 'Axe Knight': 1, 'Amalaric Sniper': 1, 'Spittle Bone': 1, 'Une': 1, 'Glasya Labolas': 1, 'Man-eating Plant': 1, 'Skeleton': 1, 'Cave Troll': 1, 'Fleaman': 1, 'Merman': 1, 'Moldy Corpse': 1}      # stars, from the wiki
+SOUL_SANITY_LEVELS = 5
+SOUL_CHAPTERS = {          # soul -> ((chapter, only on Hard), ...): where it can be absorbed (from the wiki)
+    'Sea Demon': ((2, True), (5, False), (6, False)),
+    'Axe Knight': ((1, False), (2, False), (3, False), (4, False), (5, False), (7, False)),
+    'Amalaric Sniper': ((1, False),),
+    'Aliorumnas': ((2, False), (4, False), (5, False), (6, False)),
+    'Spittle Bone': ((1, False), (2, False), (4, False), (5, False)),
+    'Imp': ((2, False), (3, False), (4, False), (5, False), (6, False)),
+    'Une': ((2, False),),
+    'Ectoplasm': ((2, False), (6, False), (7, False)),
+    'Malachi': ((5, False), (6, False), (7, False)),
+    'Glasya Labolas': ((2, False), (3, False), (4, False), (7, False)),
+    'Gurkha Master': ((1, True), (5, False), (6, False), (7, False)),
+    'Ghost': ((1, False), (7, False)),
+    'Succubus': ((2, False), (6, False)),
+    'Yorick': ((2, False), (7, False)),
+    'Thunder Demon': ((6, False),),
+    'Man-eating Plant': ((2, False), (9, False)),
+    'Skeleton': ((1, False), (2, False), (3, False), (7, False)),
+    'Skeleton Gunman': ((5, False),),
+    'Nova Skeleton': ((5, False), (6, False), (7, False)),
+    'Specter': ((6, False),),
+    'Zombie': ((1, False), (9, False)),
+    'Cave Troll': ((3, False), (4, False), (5, False)),
+    'Disc Armor': ((5, False), (6, False)),
+    'Treant': ((2, False), (9, False)),
+    'Fleaman': ((1, False), (3, False)),
+    'Harpy': ((5, False), (7, False)),
+    'Bat': ((1, False),),
+    'Merman': ((1, False), (9, False)),
+    'Peeping Eye': ((1, False), (3, False), (5, False)),
+    'Final Guard': ((6, False), (7, False)),
+    'Buer': ((5, False), (6, False), (7, False)),
+    'The Creature': ((4, False),),
+    'Fire Demon': ((3, False), (4, False), (7, False)),
+    'Frozen Shade': ((2, False),),
+    'Persephone': ((2, False), (4, False)),
+    'Bone Pillar': ((1, False), (2, False), (3, False), (7, False)),
+    'White Dragon': ((2, False), (3, False), (7, False)),
+    'Mummy': ((7, False),),
+    'Minotaur': ((1, False), (3, False), (4, False)),
+    'Mimic': ((1, True), (2, False), (3, False), (4, False), (5, False), (6, False)),
+    'Medusa Head': ((5, False), (6, False)),
+    'Moldy Corpse': ((2, False), (7, False)),
+    'Lerajie': ((4, False), (5, False), (6, False)),
+    'Witch': ((4, False),),
+    'Dullahan': ((4, False), (6, False), (9, False)),
+    'Dead Warrior': ((5, False),),
+}
+
+
+def soul_sanity_names(level: int) -> list:
+    """The enemy souls that Soul Sanity covers at this level: every soul of up to that many stars."""
+    return [n for n in SANITY_SOULS if SOUL_RARITY[n] <= level]
+SOUL_LOCATIONS = {f"Soma: Absorb {n}": BASE_ID + 9600 + s for n, s in SANITY_SOULS.items()}
+for _n, _s in SANITY_SOULS.items():
+    ITEMS[f"{_n} Soul"] = (BASE_ID + 3300 + _s, "soul", _s)
+    ABILITY_OWNER[f"{_n} Soul"] = ("Soma",)
+SANITY_SOUL_ITEMS = frozenset(f"{n} Soul" for n in SANITY_SOULS)
 # Traps: not in the random pool, only added by the Trap Percentage option. payload 1 = Fool Trap, 2 = Curse Trap
 ITEMS["Fool Trap"] = (BASE_ID + 90, "trap", 1)
 ITEMS["Curse Trap"] = (BASE_ID + 91, "trap", 2)
@@ -204,7 +268,7 @@ DLC_GUARANTEED = {"Apollonian Ring": 2, "Artemisian Ring": 2}
 
 
 def guaranteed_names(selected_mask: int, spell_copies: int = 1, spell_max: int = 9, dlc: bool = True,
-                     soul_copies: int = 1, soul_max: int = 9, glyph_names=()) -> list:
+                     soul_copies: int = 1, soul_max: int = 9, glyph_names=(), soul_names=()) -> list:
     """Ability items that are always in the pool, for every chosen character that has any. Alucard's spells come
     in as many copies as it takes to reach the max level (each item gives spell_copies levels)."""
     spell_items = -(-spell_max // max(spell_copies, 1))
@@ -212,6 +276,10 @@ def guaranteed_names(selected_mask: int, spell_copies: int = 1, spell_max: int =
     out = []
     for name in ABILITY_OWNER:
         if name in GLYPH_SANITY_ITEMS and name not in glyph_names:
+            continue
+        if name in SANITY_SOUL_ITEMS:
+            if name[:-5] in soul_names and name[:-5] in SOUL_USEFUL and owner_selected(name, selected_mask):
+                out.append(name)
             continue
         if owner_selected(name, selected_mask):
             out += [name] * (spell_items if name in ALUCARD_SPELLS else soul_items if name in SOUL_ITEM_NAMES else 1)
@@ -325,3 +393,4 @@ POPUP_LEN_OFF = 0x13        # the byte after the text holds the name's length (u
 
 for _g, _id in GLYPH_LOCATIONS.items():
     LOCATIONS[GLYPH_LOCATION_NAMES[_g]] = _id
+LOCATIONS.update(SOUL_LOCATIONS)
