@@ -3,7 +3,7 @@
 An [Archipelago](https://archipelago.gg) multiworld implementation for **Castlevania: Harmony of Despair** (PS3, played in
 RPCS3). The game is controlled through RPCS3's PINE (IPC) server, so nothing is installed into the game for the core randomizer.
 
-**Status: in development, version 0.8.1.** It is playable but not finished: expect rough edges and report them as issues.
+**Status: in development, version 0.9.0.** It is playable but not finished: expect rough edges and report them as issues.
 Tested with Archipelago 0.6.8, RPCS3 0.0.44 on the LLVM recompiler, and the digital game (title ID NPUB30505).
 
 ## What is randomized

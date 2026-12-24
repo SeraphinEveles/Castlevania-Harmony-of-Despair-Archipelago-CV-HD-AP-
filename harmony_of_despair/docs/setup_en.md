@@ -1,9 +1,8 @@
 # Setup
 
-1. Run the game in RPCS3 with the PPU decoder set to Recompiler (LLVM) and enable the IPC server
-   (`config/ipc.yml`: `IPC Server enabled: true`, `IPC Port: 28012`).
-2. Start a stage and keep the camera at normal zoom.
-3. Start the Harmony of Despair client from the Archipelago Launcher and connect to the server.
+1. Run the game in RPCS3 with the PPU decoder set to Recompiler (LLVM) and turn on the IPC server
+   in RPCS3 under Manage > Network Services > IPC (port 28012, the default).
+2. Start the Harmony of Despair client from the Archipelago Launcher and connect to the server.
 
 ## Known limitations
 
