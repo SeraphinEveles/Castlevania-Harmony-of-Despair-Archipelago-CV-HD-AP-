@@ -89,15 +89,17 @@ class TextSwap:
         return True
 
     def find(self, p) -> bool:
-        if self.buf:
-            try:
-                if p.read_bytes_fast(self.buf, 4) == b"TXRC":
-                    return True
-            except PineError:
-                pass
-            self.buf = 0
         try:
-            for buf in self._candidates(p):
+            cands = self._candidates(p)
+            if self.buf:
+                # the file must still be one of the game's loaded text files: after a chapter change (the DLC chapters
+                # load their own files) the old buffer can still read TXRC while the game uses a new one
+                if self.buf in cands and p.read_bytes_fast(self.buf, 4) == b"TXRC":
+                    return True
+                if self.applied:
+                    self.restore(p, force=True)
+                self.buf = 0
+            for buf in cands:
                 if self._attach(p, buf):
                     return True
         except PineError:
@@ -142,3 +144,114 @@ class TextSwap:
 
     def reset(self):
         self.buf, self.applied = 0, False
+
+
+SOUL_CAT = 9                                        # enemy and boss soul names
+SOUL_BORROW = (2, 4)                                # two long help strings in category 17 (the Grimoire pages), borrowed for our text
+BORROW_CAT = 17
+SOUL_TEXT_AP, SOUL_TEXT_NONE = "AP Check", "No Check"
+
+
+class SoulText:
+    """Soul Sanity: while in a chapter, the name of a soul that has not been checked yet reads "AP Check", and one whose check
+    is already done reads "No Check". Same table as TextSwap, but each soul's name entry is pointed at its own borrowed string."""
+
+    def __init__(self, log=print):
+        self.log = log
+        self.reset()
+        self.failed = 0
+
+    def reset(self):
+        self.buf = 0
+        self.key, self.salt = b"", 0
+        self.slots = []            # (absolute file offset, original bytes) for AP and None strings
+        self.first, self.count = 0, 0
+        self.orig = []             # original entry words of the soul names
+        self.names = []
+        self.cur = {}              # index -> word currently written
+        self.applied = False
+
+    def _attach(self, p, buf):
+        head = p.read_bytes_fast(buf, 0x38)
+        if head[:4] != b"TXRC" or struct.unpack(">5I", head[8:28]) != HEADER_WORDS:
+            return False
+        key, salt = head[4:7], head[7]
+        cats = p.read_bytes_fast(buf + CAT_TABLE, 18 * 4)
+        cat = lambda n: struct.unpack(">HH", cats[4 * n:4 * n + 4])
+        bcount, bfirst = cat(BORROW_CAT)
+        slots = []
+        for i, text in zip(SOUL_BORROW, (SOUL_TEXT_AP, SOUL_TEXT_NONE)):
+            if bcount <= i:
+                return False
+            length6, off = struct.unpack(">HH", p.read_bytes_fast(buf + ENTRIES + 4 * (bfirst + i), 4))
+            if (length6 >> 6) < len(text):
+                return False
+            pos = TEXT_BASE + off
+            slots.append((pos, bytes(p.read8(buf + pos + k) for k in range(len(text)))))
+        count, first = cat(SOUL_CAT)
+        if count < 10:
+            return False
+        words = struct.unpack(">%dI" % count, p.read_bytes_fast(buf + ENTRIES + 4 * first, 4 * count))
+        names = []
+        for w in words:
+            length6, off = w >> 16, w & 0xFFFF
+            pos = TEXT_BASE + off
+            raw = bytes(p.read8(buf + pos + k) for k in range(length6 >> 6))
+            names.append(bytes(b ^ keystream(key, salt, pos + k) for k, b in enumerate(raw)).decode("latin-1"))
+        self.buf, self.key, self.salt, self.slots = buf, key, salt, slots
+        self.first, self.count, self.orig, self.names = first, count, list(words), names
+        return True
+
+    def find(self, p) -> bool:
+        try:
+            cands = TextSwap._candidates(self, p)
+            if self.buf:
+                if self.buf in cands and p.read_bytes_fast(self.buf, 4) == b"TXRC":
+                    return True
+                self.reset()           # the game loaded a new text file; the old edits went with the old one
+            for buf in cands:
+                if self._attach(p, buf):
+                    return True
+        except PineError:
+            pass
+        return False
+
+    def sync(self, p, state: dict):
+        """state: soul name -> True if its check is done. Souls not in state keep their own name."""
+        if not self.find(p):
+            if not self.failed:
+                self.log("Could not find the game's text table; absorbed souls show their own names.")
+            self.failed += 1
+            return
+        try:
+            if not self.applied:
+                for (pos, _), text in zip(self.slots, (SOUL_TEXT_AP, SOUL_TEXT_NONE)):
+                    data = text.encode("ascii")
+                    p.write8_many([(self.buf + pos + i, b ^ keystream(self.key, self.salt, pos + i)) for i, b in enumerate(data)])
+                self.applied = True
+            writes = []
+            for i, name in enumerate(self.names):
+                if name not in state:
+                    continue
+                pos, text = self.slots[1 if state[name] else 0][0], (SOUL_TEXT_NONE if state[name] else SOUL_TEXT_AP)
+                word = ((len(text) << 6) << 16) | (pos - TEXT_BASE)
+                if self.cur.get(i) != word:
+                    writes.append((self.buf + ENTRIES + 4 * (self.first + i), word))
+                    self.cur[i] = word
+            if writes:
+                p.write32_many(writes)
+        except PineError:
+            self.failed += 1
+
+    def restore(self, p):
+        if not self.applied:
+            return
+        try:
+            p.write32_many([(self.buf + ENTRIES + 4 * (self.first + i), w) for i, w in enumerate(self.orig)])
+            for pos, raw in self.slots:
+                p.write8_many([(self.buf + pos + i, b) for i, b in enumerate(raw)])
+        except PineError:
+            self.failed += 1
+            return
+        self.cur = {}
+        self.applied = False

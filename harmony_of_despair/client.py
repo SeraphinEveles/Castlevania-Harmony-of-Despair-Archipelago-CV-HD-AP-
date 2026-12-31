@@ -24,25 +24,6 @@ class HoDCommandProcessor(ClientCommandProcessor):
         if isinstance(self.ctx, HoDContext):
             logger.info(f"Status: {self.ctx.runner.status}")
 
-    def _cmd_give(self, *args: str):
-        """Give yourself an item: /give consumable 1 9, /give weapon 45, /give armor 120, /give soul 0-83, /give tea 5"""
-        if isinstance(self.ctx, HoDContext) and args:
-            try:
-                logger.info(self.ctx.runner.give(list(args)))
-            except (ValueError, IndexError):
-                logger.info("Usage: /give consumable|weapon|armor|soul INDEX[-INDEX] [COUNT]  or  /give <item name> [COUNT]")
-        else:
-            logger.info("Usage: /give consumable|weapon|armor|soul INDEX[-INDEX] [COUNT]  or  /give <item name> [COUNT]")
-
-    def _cmd_trap(self, kind: str = ""):
-        """Try a trap on yourself (it waits for a chapter): /trap fool, /trap curse"""
-        kinds = {"fool": 1, "curse": 2}
-        if isinstance(self.ctx, HoDContext) and kind.lower() in kinds:
-            self.ctx.runner.queue(lambda p, k=kinds[kind.lower()]: self.ctx.runner.trap_queue.append(k))
-            logger.info(f"Queued a {kind.lower()} trap.")
-        else:
-            logger.info("Usage: /trap fool  or  /trap curse")
-
     def _cmd_checks(self, chapter: str = ""):
         """Show, per chest color, how many checks each chapter has and how many are already done: /checks 1"""
         ctx = self.ctx
@@ -61,18 +42,6 @@ class HoDCommandProcessor(ClientCommandProcessor):
                     got = sum(1 for k in range(1, total + 1) if LOCATIONS[chest_location_name(ch, color, k, hard)] in done)
                     parts.append(f"{color} {got}/{total}")
                 logger.info(f"Chapter {ch}{' Hard' if hard else ' Normal'}: " + ", ".join(parts))
-
-    def _cmd_clearsouls(self):
-        """Remove every soul from Soma (for testing). Do not save the game afterwards."""
-        if isinstance(self.ctx, HoDContext):
-            logger.info(self.ctx.runner.clear_souls())
-
-    def _cmd_gold(self, amount: str = ""):
-        """Set your gold: /gold 999999"""
-        if isinstance(self.ctx, HoDContext) and amount.isdigit():
-            logger.info(self.ctx.runner.set_gold(int(amount)))
-        else:
-            logger.info("Usage: /gold 999999")
 
     def _cmd_resetitems(self):
         """Forget which received items were delivered, so every item you have received is given to the game again."""
@@ -336,8 +305,6 @@ async def game_loop(ctx: HoDContext):
             wanted = set(result["new_locations"])
             sent = await ctx.check_locations(wanted)
             sent = set(sent) if sent is not None else wanted
-            if sent:
-                logger.info("Sent checks: " + ", ".join(LOCATION_NAME_BY_ID.get(i, str(i)) for i in sorted(sent)))
             refused = wanted - sent
             if refused:
                 ctx.runner.sent -= refused          # allow another try later

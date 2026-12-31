@@ -85,7 +85,7 @@ Every table here is one byte per entry in the static area, at `base + index`. By
 | 0xC953CE | 3 | Tetra Spirit |  |
 | 0xC953CF | 4 | Soul Steal |  |
 
-The soul table ends just before 0xC953CB, so the last soul slot a debug `/give` may write is 0xC953CA.
+The soul table ends just before 0xC953CB, so the last soul slot a debug item command may write is 0xC953CA.
 
 ### Martial arts (one byte each: level x 16 + 3, 0 = not learned)
 
@@ -1039,3 +1039,13 @@ Design decided for later: time attack, score attack and no-damage checks as defa
 - **Find a moving object:** scan the heap for its code pointer (`scan_range` in `pine.py`, or `findobjs`) and check fixed field values.
 
 **Apworld modules.** `pine.py` (PINE client and object scanners), `game.py` (the polling loop: chest watching, item delivery, speed and gear effects, third jump, DeathLink, experience, traps, Glyph, Soul and Charlotte Spell Sanity), `client.py` (Archipelago connection and slot data), `data.py` (every table in this document), `icons.py`, `text.py` (popup icon and text swaps), `items_data.py` (item names, indices and who can use them), `options.py`, and `__init__.py` (world, regions and rules).
+
+## 9. Findings added for 1.0
+
+**Armor and accessory records (guardset).** Each 78-byte record (after the 16-byte header) is read as 16-bit values by field number. Field 9 is a special-effect id and field 11 the user mask. Fields 25 to 29 are stat bonuses and field 29 is Luck (Lucky Charm +1, Three 7s +7, Princess Coat +10, Thief Ring +10, Ebisu Raiment +5). The effect size is applied by the game's code and is not in the data. Effect ids seen: 5 Gambler Glasses (shows enemy drop percentages), 6 MP recovery (Chaos Ring, Sage Ring, Bishamon Raiment), 9 Healing Mail, 10 Soul Eater Ring (more soul drops), 11 Gold Ring, 12 Master Ring, 13 Miser Ring, 14 rare item chance (Thief Ring, Ebisu Raiment), 15 Astral Ring, 17 Astral Brooch and Blood Cloak, 18 Heart Brooch. Effects live in the per-character float block (section 4); searching the executable for code that reads these ids found nothing, so the real values need an `effectdiff` with and without the item.
+
+**Souls, glyphs and spells in a chapter.** During a chapter the game keeps a separate live copy of what you absorb and writes the permanent tables (the ones the client reads) only when the chapter ends. So Soul, Glyph and Spell Sanity checks reach the client in a batch at chapter end, and an absorbed soul can be used until then. The live copy has not been found.
+
+**Soul names (text.py, SoulText).** Category 9 of the text file holds 56 soul names. With Soul Sanity on, each soul's entry is pointed at one of two strings borrowed from category 17 (indexes 2 and 4, long help texts): "AP Check" while its check is not done, "No Check" after. Entries and strings are restored outside chapters. Both TextSwap and SoulText now check that the buffer they edit is still one of the game's loaded text files, because after a chapter change an old buffer can still read TXRC.
+
+**Stage files and maps.** Chapter to stage file: 1 stage00_00, 2 stage00_01, 3 stage00_02, 4 stage00_05, 5 stage00_07, 6 stage00_08, 7 stage00_04 (dlc01_stage_pyramid), 8 stage00_03 (dlc02_stage_gekkaunder), 9 stage00_09 (dlc03_stage_gekkaground), 10 stage00_10 (dlc04_stage_famicom), 11 stage00_11 (dlc07_stage_getsufumaden). The minimap for each is `map00_NN.dds` beside it: 511x399, ARGB1555 big-endian, 128-byte header (chapter 11 is a DXT file PIL opens directly). `data/menu/map00_xx.dds` is a 512x400 BGRA night-castle backdrop. Icon sheets (`data/gimmick/icon/icon00_item`, `_sub`, `_armor`, `_weapon`) are ARGB1555 big-endian with 16x16 cells. The coffer sprite is in `data/gimmick/coffer` (palette in the .col, 4-bit pixels in the .csr from offset 560, 128x128).

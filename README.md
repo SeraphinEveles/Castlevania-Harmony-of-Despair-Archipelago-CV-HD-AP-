@@ -3,7 +3,7 @@
 An [Archipelago](https://archipelago.gg) multiworld implementation for **Castlevania: Harmony of Despair** (PS3, played in
 RPCS3). The game is controlled through RPCS3's PINE (IPC) server, so nothing is installed into the game for the core randomizer.
 
-**Status: in development, version 0.9.0.** It is playable but not finished: expect rough edges and report them as issues.
+**Version 1.0.0.** Please report anything that goes wrong as an issue.
 Tested with Archipelago 0.6.8, RPCS3 0.0.44 on the LLVM recompiler, and the digital game (title ID NPUB30505).
 
 ## What is randomized
@@ -46,7 +46,7 @@ The YAML options are documented in `examples/Castlevania - Harmony of Despair.ya
 3. Keep the client open while you play. Some options (speed, regeneration, Third Jump, traps) are done by the client while the
    game runs.
 
-Useful client commands: `/status`, `/checks [chapter]`, `/give`, `/trap`, `/gold`, `/resetitems`, `/clearsouls` (for testing), `/port`.
+Useful client commands: `/status`, `/checks [chapter]`, `/resetitems`, `/port`.
 
 Known limitations: while you are inside a chapter the pause-menu item list is a snapshot taken when the chapter started, so
 received items only show up in the menu after you leave the chapter. The client keeps `hod_client_state.json` in your

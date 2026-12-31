@@ -12,7 +12,7 @@ from .data import (CHAR_SPELL_BASE, CUSTOM_WHIP_PAIRS, CHEST_COLORS_BY_KIND, CHE
 from .icons import IconSwap
 
 LOCATION_NAME_BY_ID = {v: k for k, v in LOCATIONS.items()}
-from .text import TextSwap
+from .text import SoulText, TextSwap
 from .pine import Pine, PineError, f32, scan_pages, scan_range, scan_speed_objects, scan_player_objects, scan_hp_objects, hp_object_ok
 
 # inventory address -> the item a chest would have given (for finding the popup text by the reward's name)
@@ -68,6 +68,7 @@ class HoDGame:
         self.popup_timing = 0                   # how many popup timing lines were logged
         self.reward_names: List[str] = []       # what the chest's reward is called in the popup (a few spellings)
         self.icons = IconSwap(self.log)
+        self.soul_text = SoulText(self.log)
         self.text = TextSwap(self.log)         # swaps item names to AP Item / Empty while a chest popup shows
         self.status = "starting"
         self._cmd_lock = threading.Lock()
@@ -138,6 +139,7 @@ class HoDGame:
             try:
                 self.icons.restore(self.pine)
                 self.text.restore(self.pine)
+                self.soul_text.restore(self.pine)
             except Exception:
                 pass
             self.pine.close()
@@ -153,6 +155,7 @@ class HoDGame:
         self.icons.applied = False
         self.icons.tables, self.icons.scan, self.icons.scanned = [], None, False
         self.text.reset()
+        self.soul_text.reset()
 
     def _count_checked(self, stage: int, color: str, checked: Set[int], quotas: dict, hard: bool = False) -> int:
         done = checked | self.sent
@@ -614,9 +617,17 @@ class HoDGame:
                     item = p.read32(ep)
                     if 1 <= item <= MONEY_MAX_ID:
                         p.write32(ep, MONEY_STAND_IN)
-                        self.log(f"A money chest (item {item}) was turned into a normal item so its popup can be hidden.")
         except Exception as e:      # PineError etc.: the old popup search still runs
             self.log(f"Could not hide a money chest's amount ({e}).")
+
+    def _soul_popup_names(self, p, st: dict, stage: int, checked: Set[int]):
+        """Soul Sanity: souls read AP Check until their check is done, then No Check (only inside a chapter)."""
+        souls = {loc: n for n, loc in ((k[len("Soma: Absorb "):], v) for k, v in SOUL_LOCATIONS.items())}
+        state = {souls[g[1]]: (g[1] in checked or g[1] in self.sent) for g in (st.get("glyphs") or ()) if g[1] in souls}
+        if state and stage < 11:
+            self.soul_text.sync(p, state)
+        else:
+            self.soul_text.restore(p)
 
     def _glyphs(self, p, st: dict, checked: Set[int], res: dict):
         """Glyph Sanity and Soul Sanity. st["glyphs"] = (address, location id, item received). A glyph or soul the game puts in the table
@@ -634,7 +645,6 @@ class HoDGame:
             if loc is not None and prev is not None and cur > prev and loc not in checked and loc not in self.sent:
                 self.sent.add(loc)
                 res["new_locations"].append(loc)
-                self.log(f"Absorbed: {LOCATION_NAME_BY_ID.get(loc, loc)}.")
             if not have and cur != 0:
                 p.write8(addr, 0)
                 cur = 0
@@ -762,13 +772,14 @@ class HoDGame:
             self.base_inv = p.read_bytes_fast(INV_BASE, INV_LEN)
             self.base_gold = p.read32(GOLD_ADDR)
 
+        self._glyphs(p, st, checked, res)          # first, so an absorbed soul or glyph is taken away again with the least delay
         word = p.read32(STAGE_INDEX_ADDR)
         stage = (word >> 24) & 0xFF
         self._speed(st, stage, now)
         self._third_jump(st, stage, now)
         self._deathlink(p, st, stage, now, res)
         self._xp(p, st, stage)
-        self._glyphs(p, st, checked, res)
+        self._soul_popup_names(p, st, stage, checked)
         self._traps(stage, now)
         hard = bool((word >> 16) & 0xFF)
         if stage != self.stage or hard != self.hard or not self.objs:
@@ -833,22 +844,17 @@ class HoDGame:
                     if clear not in checked and clear not in self.sent:
                         self.sent.add(clear)
                         res["new_locations"].append(clear)
-                        self.log(f"Chapter {chapter}{mode} cleared.")
                     n = self._count_checked(chapter, "Gold", checked, quotas, hard)
                     if n < quotas.get(chapter, {}).get("Gold", 0):
                         loc = LOCATIONS[chest_location_name(chapter, "Gold", n + 1, hard)]
                         self.sent.add(loc)
                         res["new_locations"].append(loc)
-                        self.log(f"Gold chest opened in chapter {chapter}{mode} (check {n + 1}).")
                 elif color in COLORS:
                     n = self._count_checked(chapter, color, checked, quotas, hard)
                     if n < quotas.get(chapter, {}).get(color, 0):
                         loc = LOCATIONS[chest_location_name(chapter, color, n + 1, hard)]
                         self.sent.add(loc)
                         res["new_locations"].append(loc)
-                        self.log(f"{color} chest opened in chapter {chapter}{mode} (check {n + 1}).")
-                    else:
-                        self.log(f"{color} chest opened in chapter {chapter}{mode}: all {color.lower()} checks already done.")
                 label = POPUP_AP if len(res["new_locations"]) > sent_before else POPUP_EMPTY
                 self.popup_task = [label, now + POPUP_SECONDS, False, False, now, None, None, None, False]
                 # the popup builds its text and icon from the game's tables when the chest finishes opening, so put the

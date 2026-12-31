@@ -232,7 +232,7 @@ def scan_hp_objects(p, lo, hi, chunk=0x10000):
 def hp_object_ok(p, addr):
     """True while the object at addr still looks like the HP object."""
     try:
-        data = p.read_bytes(addr, 0x18)
+        data = p.read_bytes_fast(addr, 0x18)
     except PineError:
         return False
     vt, hp, mp, zero, mx, mmx = struct.unpack(">IffIff", data)

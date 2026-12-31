@@ -1,0 +1,11 @@
+1.0.0
+- First full release. Includes everything planned for the 0.9.x series.
+- New option "Death Link" (Game group, off by default; the standard Archipelago option). With it on, your death in a chapter (your HP reaching 0) is sent to the other players who have it on, and a death from one of them sets your HP to 0, which ends the chapter like a normal death. A death that arrives outside a chapter waits up to 20 seconds. After one is sent or received, deaths are paused for 10 seconds, and a death the client caused is not sent back.
+- The client finds the HP object (a character-module object holding current HP, MP, max HP and max MP as floats) at the start of every chapter.
+- Each death you send picks one of 10 messages at random (for example "<name> was cut down in Chapter 3 (Hard)."). The list is DEATH_MESSAGES in data.py.
+- Fixed a client crash with Death Link on: the HP object check called a read function that does not exist ("'Pine' object has no attribute 'read_bytes'"). It now uses the bulk read.
+- Soul Sanity: while you are in a chapter, the name of a soul whose check is not done reads "AP Check" when you absorb it, and "No Check" once its check is done (the names are put back outside chapters). Soul Eater Ring was already classed as useful.
+- Glyph, Soul and Spell Sanity: the check that takes an absorbed glyph, soul or spell away again now runs first in every pass, so it is no longer held up by the other checks (a crash in the Death Link check, fixed above, could also stop it from running at all).
+- Removed the per-check messages from the client log (chapter cleared, chest opened, Sent checks, absorbed, money chest turned into a normal item). Warnings and errors still show.
+- Removed the testing client commands /give, /trap, /gold and /clearsouls. /status, /checks, /resetitems and /port remain.
+- Chest popup names and Soul Sanity names: the client now checks the text file it edits is still the one the game has loaded. After entering a chapter (the DLC ones load their own files) it could keep editing an old copy, so a chest sometimes showed the real item's name.
